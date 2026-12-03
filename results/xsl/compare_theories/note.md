@@ -1,0 +1,145 @@
+# Theory-comparison metrics on the XSL theories
+
+`scripts/xsl/compare_theories.py` applies the measures of `compare_models.py`,
+`compare_experiments.py` and `explore_revise.py` to the 19 theories on the gated debate
+leaderboard, with corrected tilles in place of the old one. The "experiments" are the 47 corpus
+conditions plus the 9 Phase 3 designs.
+
+- **Predictions** are population-mean accuracies at each theory's random-ability full fit.
+- **Design predictions** were recomputed from the current fits. They match the frozen queue
+  exactly for every theory except tilles, which was refit.
+- **Prior predictive:** 60 uniform draws per theory from its declared bounds, with lapse .001
+  and `ability_sd` 1.5 for every theory.
+- **Distances** are RMS differences in accuracy, with each condition or design weighted
+  equally.
+
+Files: `theories.csv`, `pairwise.csv`, `distances_*.csv`, `experiments.csv`, `revisions.csv`,
+`mantel.csv`, `mds_summary.csv`, `predictions.npz`, and the maps `theory_map_*.png`,
+`experiment_map.png` and `complexity_vs_heldout.png`.
+
+## 1. Complexity
+
+| | declared free params | code tokens | prior-predictive SD | RMS from people | held-out NLL (stored) |
+|---|---|---|---|---|---|
+| xsl_14 | 15 | 730 | .273 | .138 | 16,880 |
+| xsl_09 | 13 | 526 | .248 | .140 | 16,922 |
+| xsl_04 | 7 | 290 | .219 | .154 | 16,991 |
+| xsl_03 | 5 | 244 | .097 | .163 | 17,051 |
+| kachergis | 3 | 307 | .168 | .168 | 17,135 |
+| fazly | 2 | 219 | .078 | .167 | 17,154 |
+| tilles (corrected) | 3 | 819 | .173 | .191 | 17,463 (cold grouped) |
+
+- **Rank follows size.** Held-out NLL improves with declared free parameters (Spearman
+  −.80 among generated theories, −.92 over all) and with code length (−.86 among generated
+  theories).
+- **Flexibility does not follow rank** (−.03 among generated theories). Prior-predictive SD
+  is about .22–.28 for nearly every generated theory from `xsl_04` on, against .08 for fazly
+  and .17 for kachergis. More parameters did not make the later theories more flexible in
+  what they can predict. They made them fit better within roughly the same range.
+- **No dead parameters.** Every declared parameter is read by `learn`, or by the scorer in the
+  case of `ch_dec`. But `lam` and `xi` (plus `Mmax` up to `xsl_11`) fit at their bounds in
+  every commitment-gated theory, as the report already notes.
+
+## 2. How similar the theories are
+
+| median RMS distance | corpus fit | designs | prior | code (NCD) |
+|---|---|---|---|---|
+| generated vs generated | .044 | | .220 | .38 |
+| incumbent vs incumbent | .104 | | .595 | .72 |
+| generated vs incumbent | .086 | | .358 | .84 |
+
+- **The top cluster behaves as one theory.** `xsl_09` and `xsl_11`–`14` differ by at most
+  .018 in accuracy on the corpus and .034 on the designs. For comparison:
+
+  | pair | corpus | designs |
+  |---|---|---|
+  | kachergis vs fazly | .099 | .149 |
+  | xsl_14 vs kachergis | .084 | .131 |
+
+  This matches the CV result that they cannot be ranked against each other.
+- **Near-duplicates:**
+  - `xsl_10` is `xsl_09` (RMS .0001; they also share their code);
+  - kachergis and uncfam_attention are .005 apart.
+- **The lineage started near fazly and moved away from both incumbent groups.** On the
+  corpus map, `xsl_03` sits next to fazly (fazly's nearest neighbour is `xsl_08`). From there
+  the lineage moves to a region of its own, away from the kachergis/uncfam group.
+- **The four spaces agree, except the prior.** Correlation between distance matrices (Mantel
+  test; all p ≤ .002 except prior vs code among generated theories, p = .06):
+
+  | spaces | all 19 theories | generated only |
+  |---|---|---|
+  | corpus vs designs | .93 | .79 |
+  | designs vs code | .82 | .82 |
+  | corpus vs code | .76 | .65 |
+  | prior vs the others | .26–.65 | .22–.78 |
+
+  So code similarity predicts behavioural similarity. The designs order the theories much as
+  the corpus does: they separate the same pairs, more strongly.
+
+## 3. Which experiments separate the theories
+
+`disagree_*` in `experiments.csv` is the mean absolute difference in accuracy over the theory
+pairs in each group.
+
+- **On average the designs separate theories more than corpus conditions do:** median .083
+  against .064 over all pairs, and .099 against .073 between generated theories and
+  incumbents.
+- **But the four most separating experiments are corpus conditions:** 215, 211, 222 and 221
+  (.10–.12). Retroactive reappearance (.107) and ME vs co-occurrence (.104) come next. The
+  corpus already holds strong tests: 221 was the condition that refutes kachergis in Phase 3.
+- **Within the generated lineage,** retroactive reappearance is the 2nd most separating of
+  all 56 experiments, order-matched counts 4th, ME 7th and synonym 8th.
+- **Two designs barely separate the generated theories:**
+  - ambiguity at fixed frequency: 39th of 56;
+  - object load within arm: 40th of 56.
+
+  Both were built for `xsl_14` vs kachergis, so they would not separate the top cluster if run.
+
+## 4. Revisions
+
+There are 11 parent → child steps between theories on the leaderboard. Each child's parent is
+the best leaderboard theory shown to the generator when the child was written, or the debate's
+revision target.
+
+- **Step size:** behavioural distance between parent and child.
+- **Progress:** the fall in RMS distance from people.
+- **Efficiency:** progress divided by step size. 1 means the step went straight toward the
+  data.
+
+| step | behaviour step | code step | progress | efficiency | Δ held-out NLL (warm) | Δ cold grouped |
+|---|---|---|---|---|---|---|
+| 03 → 04 | .054 | .17 | +.0093 | .17 | −59 | |
+| 04 → 05 | .016 | .14 | −.0003 | −.02 | +5 | |
+| 05 → 06 | .003 | .10 | −.0007 | −.21 | +3 | |
+| 04 → 07 | .039 | .16 | +.0034 | .09 | +74 | |
+| 07 → 08 | .039 | .10 | −.0033 | −.08 | −4 | |
+| 08 → 09 | .044 | .34 | +.0137 | .31 | −140 | |
+| 09 → 10 | .0001 | .04 | .0000 | | +0 | |
+| 10 → 11 | .013 | .11 | +.0008 | .06 | −8 | |
+| 10 → 12 | .016 | .11 | −.0000 | −.00 | −17 | |
+| 12 → 13 (debate) | .012 | .19 | +.0010 | .08 | −19 | +15 |
+| 13 → 14 (debate) | .007 | .22 | +.0013 | .18 | −6 | +7 |
+
+- **Two steps made almost all the progress toward people:** `xsl_04` (test-time claim
+  competition) and `xsl_09` (commitment). `xsl_09` was also the largest rewrite: code
+  distance .34 and 174 more tokens.
+- **The other steps were small or went the wrong way.** None moved accuracy more than .0034
+  closer to people, and four moved further away (05, 06, 08, 12). Efficiency never exceeds
+  .31, so most behavioural change was sideways, not toward the data.
+- **The debate revisions were large rewrites with little behavioural effect.**
+  - Each changed the code a lot (.19 and .22) and the predictions little (.012 and .007).
+  - Each added about 80 tokens of code and gained about .001 in RMS distance from people.
+  - Under cold grouped CV both got worse (+15 and +7).
+- **The two measures can disagree.** `xsl_07` moved closer to people in RMS but was 74 worse
+  in held-out NLL. `xsl_12` gained 17 NLL with no change in RMS distance.
+
+## Caveats
+
+- `xsl_01` and `xsl_02` have no random-ability fits, so they are not included. The lineage
+  starts at `xsl_03` (`xsl_01`'s parent is kachergis).
+- RMS distance from people weights conditions equally, not by number of people. It is a
+  descriptive distance, not the likelihood.
+- Prior-predictive draws are uniform on the declared bounds, so some bounds (fazly's
+  `beta` up to 20,000) are spread very unevenly over behaviour.
+- A parent is the theory the generator was told to build on. The LLM also saw the rest of the
+  leaderboard.
