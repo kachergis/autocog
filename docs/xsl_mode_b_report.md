@@ -130,7 +130,7 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | 11-19 | tilles port, incumbent entry and R bridge moved to the corrected XSLmodels `tilles()`; refit and scored cold-grouped. | `20826a50`, `e5fd145b`, `d189321e` |
 | 12-03 | **Theory-comparison metrics**: complexity, prediction and code similarity, experiment discrimination and revision steps for all 19 theories. | `2576499c` |
 | 12-03 | `xsl_01`, `xsl_02` refit under random ability (cold grouped CV) and added to the comparison (21 theories). | `b4e5e040` |
-| 12-03 | Cold grouped CV of `xsl_03` at the robust-refit budget (17,043.8). | this commit |
+| 12-03 | Cold grouped CV of `xsl_03` at the robust-refit budget (17,043.8). | `8ea7be97` |
 
 | run | what | directory |
 |---|---|---|
