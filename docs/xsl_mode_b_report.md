@@ -23,8 +23,10 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
   (17 parameters). It predicts held-out conditions 255 NLL better than the
   best incumbent, kachergis (16,880.2 vs 17,135.1), and 273 better than fazly
   (17,153.6). It also has the lowest held-out weighted SSE (0.363; fazly
-  0.505). All twelve generated theories refitted under this objective
-  (`xsl_03`–`14`) rank above all six incumbents.
+  0.505). The twelve generated theories refitted first under this objective
+  (`xsl_03`–`14`) rank above all six incumbents. Of the first two, refitted
+  later (cold grouped CV only), `xsl_01` beats kachergis by 79 NLL but
+  `xsl_02` trails it by 185.
 - **Scoring checks (2026-11-16) confirm the lead over the incumbents but
   not the order at the top.** With cold-started folds, and with folds that
   hold out whole experiments, `xsl_14` stays at least 205 NLL ahead of
@@ -35,7 +37,8 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
   come mostly from warm-started folds. `xsl_09`–`14` are a tied cluster. The
   weighted SSE had been computed against a median-ability person and is now
   corrected. See *Scoring checks*.
-- **One lineage.** Every leading theory descends from `xsl_01`. The lineage
+- **One lineage.** Every leading theory descends from `xsl_01` (`xsl_02`, a
+  propose-but-verify theory, was a side branch that `xsl_03` reversed). The lineage
   adds mutual-responsibility credit and interference instead of global
   forgetting (`xsl_01`), test-time claim competition (`xsl_04`), contiguity
   (`xsl_07`/`08`), and commitment with redistributed credit (`xsl_09`). It
@@ -48,7 +51,9 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
   rank tracks parameter count and code length, not flexibility. Two
   revisions (`xsl_04`, `xsl_09`) made nearly all the progress toward people's
   accuracy; the debate revisions were large code rewrites with little
-  behavioural effect. See *Theory comparison*.
+  behavioural effect. The first three steps (kachergis → `xsl_01` → `02` →
+  `03`) were full rewrites that moved predictions two to ten times as much as
+  any later step. See *Theory comparison*.
 - **Individual differences, not guessing.** Once each person's ability is
   modelled (spread 1.4–1.6 logits), every theory puts the guessing rate at
   its floor, in every cross-validation fold. The high guessing rates fitted
@@ -123,6 +128,7 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | 11-19 | Cold-started, grouped CV made the default accept gate; CV results record their scheme. | `04f3fa80` |
 | 11-19 | tilles port, incumbent entry and R bridge moved to the corrected XSLmodels `tilles()`; refit and scored cold-grouped. | `20826a50`, `e5fd145b`, `d189321e` |
 | 12-03 | **Theory-comparison metrics**: complexity, prediction and code similarity, experiment discrimination and revision steps for all 19 theories. | `2576499c` |
+| 12-03 | `xsl_01`, `xsl_02` refit under random ability (cold grouped CV) and added to the comparison (21 theories). | `b4e5e040` |
 
 | run | what | directory |
 |---|---|---|
@@ -141,6 +147,7 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | scoring checks | wSSE recomputation; cold-start and grouped CV of four theories | [`results/xsl/cv_checks/`](../results/xsl/cv_checks/) |
 | scoring checks 2 | cold-start and grouped CV of `xsl_09`, `xsl_11`–`14` at the robust-refit budget | [`results/xsl/cv_checks_robust/`](../results/xsl/cv_checks_robust/) |
 | corrected tilles | tilles refit with the corrected model, cold-grouped CV against the old port | [`results/xsl/tilles_corrected/`](../results/xsl/tilles_corrected/) |
+| early theories | `xsl_01`, `xsl_02` refit under random ability, cold-grouped CV | [`results/xsl/subject_xsl_01_02/`](../results/xsl/subject_xsl_01_02/) |
 | theory comparison | complexity, similarity, experiment discrimination and revision steps | [`results/xsl/compare_theories/`](../results/xsl/compare_theories/) |
 
 ## Setup
@@ -287,7 +294,9 @@ robust-refit budget (popsize 12, maxiter 60, 2 restarts; about 61 CPU-hours):
 
 ## How the theories evolved
 
-All leading theories descend from `xsl_01`. What each step added:
+All leading theories descend from `xsl_01`. `xsl_02` (propose-but-verify
+hypotheses with staged consolidation) was a detour: `xsl_03`, written with it
+as the best theory, behaves almost exactly like `xsl_01`. What each step added:
 
 1. **Mutual-responsibility credit (`xsl_01`).** A word's credit is split over
    the objects present, and each object's credit over the words present, in
@@ -659,7 +668,9 @@ strongest candidates for a first human run.
 [`scripts/xsl/compare_theories.py`](../scripts/xsl/compare_theories.py)
 applies the repo's theory-comparison measures (`compare_models.py`,
 `compare_experiments.py`, `explore_revise.py`) to the 19 leaderboard
-theories, with the corrected tilles. The experiments are the 47 corpus
+theories, with the corrected tilles, plus `xsl_01` and `xsl_02` refitted under
+random ability ([`results/xsl/subject_xsl_01_02/`](../results/xsl/subject_xsl_01_02/);
+cold grouped CV only). The experiments are the 47 corpus
 conditions and the 9 queued designs. Predictions are population-mean
 accuracies at each full fit; distances are RMS differences in accuracy, each
 condition or design weighted equally. Full tables:
@@ -670,29 +681,39 @@ condition or design weighted equally. Full tables:
   (−.86). Prior-predictive spread (60 uniform draws from the bounds) does
   not track rank (−.03): from `xsl_04` on it is .22–.28 for nearly every
   generated theory. The later theories fit better within about the same
-  range of behaviour. Every declared parameter is used.
+  range of behaviour. Every declared parameter is used. Over the 10 theories
+  with a cold grouped score, parameter count still tracks rank (−.87) but
+  code length barely does (−.26): `xsl_01`, the shortest theory (4
+  parameters, 146 tokens), is 79 NLL ahead of kachergis. `xsl_02` is 185
+  behind kachergis and level with fazly, so not every generated theory
+  beats every incumbent. `xsl_01` is also the only theory that keeps a
+  guessing rate above its floor (.019).
 - **The top cluster behaves as one theory.** `xsl_09` and `xsl_11`–`14` are at
   most .018 apart on the corpus and .034 on the designs. For scale,
   kachergis vs fazly is .099 / .149 and `xsl_14` vs kachergis .084 / .131.
   `xsl_10` is `xsl_09` (.0001), and kachergis and uncfam_attention are .005
-  apart. The generated lineage starts beside fazly (`xsl_03`) and moves to a
-  region of its own, away from both incumbent groups.
+  apart. The lineage starts between fazly and the kachergis group (`xsl_01`,
+  `xsl_03`, which are .029 apart) and moves to a region of its own.
+  `xsl_02` sits off to the side, nearest fazly.
 - **Code similarity predicts behaviour.** Distances between `learn` sources
-  (normalised compression distance) correlate .76 with corpus distances and
-  .82 with design distances (Mantel). The designs order the theories almost
-  as the corpus does (.93); they separate the same pairs, more strongly.
+  (normalised compression distance) correlate .71 with corpus distances and
+  .77 with design distances (Mantel, 21 theories). The designs order the
+  theories almost as the corpus does (.89); they separate the same pairs,
+  more strongly.
 - **Which experiments separate theories.** The designs separate theories more
-  than a typical corpus condition (median .083 vs .064), but the four most
-  separating experiments are corpus conditions (215, 211, 222, 221).
-  Within the generated lineage, retroactive reappearance is the 2nd most
-  separating of 56 experiments. The ambiguity and object-load designs (built
-  for `xsl_14` vs kachergis) are 39th and 40th: they would not separate the
-  top cluster.
+  than a typical corpus condition (median .082 vs .067), but the most
+  separating experiments are mostly corpus conditions (215, 211, 222, with
+  retroactive reappearance and ME among them). Among generated theories,
+  order-matched counts and retroactive reappearance are 1st and 5th of 56
+  experiments. The ambiguity and object-load designs (built for `xsl_14` vs
+  kachergis) are 38th and 43rd: they would not separate the top cluster.
 - **Revisions.** Each theory's parent is the one the generator was told to
-  build on, or the debate's target (11 steps on the leaderboard). `xsl_04`
-  and `xsl_09` made nearly all the progress toward people's accuracy (RMS
-  −.009 and −.014). No other step gained more than .0034, and four moved
-  away. At most 31% of any step's behavioural change went toward the data.
+  build on, or the debate's target (14 steps from kachergis). The first
+  three were full rewrites (code distance .69–.75, behaviour .085–.122);
+  `xsl_01` gained 79 held-out NLL on kachergis while moving slightly away
+  from people's condition means. After those, `xsl_04` and `xsl_09` made
+  nearly all the progress toward people's accuracy (RMS −.009 and −.014).
+  No other later step gained more than .0034, and four moved away. At most 31% of any step's behavioural change went toward the data.
   The debate revisions changed the code a lot (compression distance .19,
   .22; about 80 tokens each) and the predictions little (.012, .007), and both
   lost under cold-grouped CV (+15, +7 NLL).
@@ -919,6 +940,14 @@ uv run python main_xsl_debate.py --a xsl_12 --b inc_fazly --gate nll_and_query -
     --labels xsl_14 xsl_13 xsl_12 xsl_11 xsl_09 --popsize 12 --maxiter 60 --restarts 2 --workers 13
 .venv/bin/python scripts/xsl/cv_checks.py report --out results/xsl/cv_checks_robust \
     --labels xsl_14 xsl_13 xsl_12 xsl_11 xsl_09
+```
+
+```bash
+# xsl_01/02 under random ability (cold-grouped CV, the default), then the theory comparison
+.venv/bin/python scripts/xsl/robust_refit.py --source results/xsl/binomial_e70c10c \
+    --source_objective binomial --objective subject --out results/xsl/subject_xsl_01_02 \
+    --labels xsl_01 xsl_02 --workers 12
+.venv/bin/python scripts/xsl/compare_theories.py --workers 12
 ```
 
 ```bash

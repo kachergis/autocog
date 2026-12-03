@@ -55,8 +55,10 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
      fazly.
    - It also has the lowest held-out weighted SSE (.363; fazly .505,
      kachergis .564).
-   - All 12 generated theories refitted under the final objective
-     (`xsl_03`–`14`) rank above all six incumbents.
+   - All 12 generated theories refitted first under the final objective
+     (`xsl_03`–`14`) rank above all six incumbents. Of the first two,
+     refitted later, `xsl_01` beats kachergis (by 79 held-out NLL) but
+     `xsl_02`, a propose-but-verify detour, trails it by 185.
    - **This lead survived three scoring checks**: cold-started folds, folds
      that hold out whole experiments, and a bootstrap over conditions (95%
      interval −381 to −139 against kachergis). `xsl_14` stays at least 205
@@ -70,7 +72,7 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
      improvements. Their predictions confirm it: `xsl_09`–`14` differ by at
      most .018 in predicted accuracy on the corpus, against .099 between
      kachergis and fazly.
-   - They form one lineage built on `xsl_01`: mutual-responsibility credit,
+   - They form one lineage built on `xsl_01` (`xsl_02` was a side branch): mutual-responsibility credit,
      interference instead of global decay, test-time competition for
      objects, contiguity, commitment with redistributed credit (`xsl_09`, the
      decisive step), and exposure scaling.
@@ -102,10 +104,12 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
    - Held-out rank tracks parameter count and code length, but not
      flexibility: later theories fit better within the same range of
      behaviour.
-   - Code similarity predicts behavioural similarity (Mantel .76–.82).
-   - Two revisions, `xsl_04` and `xsl_09`, made nearly all the progress
-     toward people's accuracy. The debate revisions rewrote much code but
-     barely changed predictions.
+   - Code similarity predicts behavioural similarity (Mantel .71–.77).
+   - The first steps (kachergis → `xsl_01` → `02` → `03`) were full
+     rewrites; `xsl_03` undid `xsl_02` and behaves almost like `xsl_01`.
+     After that, two revisions, `xsl_04` and `xsl_09`, made nearly all the
+     progress toward people's accuracy. The debate revisions rewrote much
+     code but barely changed predictions.
    - Two queued designs (ambiguity, object load) barely separate the
      leading theories; retroactive reappearance separates them well. The
      most separating experiments overall are existing corpus conditions.
