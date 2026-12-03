@@ -12,7 +12,8 @@ are the 47 corpus conditions plus the 9 Phase 3 designs in
    `learn` (lines / tokens / AST nodes / branches / gzip bytes, comments and
    docstrings stripped) and of the prose description; NLL / AIC / BIC of the
    full fit; stored held-out NLL (warm, random folds) and, where it exists,
-   cold-grouped held-out NLL (`results/xsl/cv_checks*`, `tilles_corrected`).
+   cold-grouped held-out NLL (`results/xsl/cv_checks*`, `tilles_corrected`,
+   `subject_xsl_01_02`). `xsl_01`/`02` come from their random-ability refits.
 2. **Predictions.** Each theory's population-mean accuracy on every corpus
    test item (31266 choices over 47 conditions) at its full-corpus fit, and
    the prior-predictive mean and SD over `--n-prior` uniform draws from its
@@ -88,8 +89,10 @@ from src.xsl.theory import XSLTheory  # noqa: E402
 RESULTS = ROOT / "results" / "xsl"
 LEADERBOARD = RESULTS / "debate_xsl_12_vs_inc_fazly_gated" / "leaderboard.json"
 REPLACE = [RESULTS / "tilles_corrected" / "leaderboard.json"]
+# theories missing from the debate leaderboard, refitted under the random-ability objective
+ADD = [RESULTS / "subject_xsl_01_02" / "leaderboard.json"]
 COLD_CV = [RESULTS / "cv_checks" / "cv.json", RESULTS / "cv_checks_robust" / "cv.json",
-           RESULTS / "tilles_corrected" / "cv.json"]
+           RESULTS / "tilles_corrected" / "cv.json", RESULTS / "subject_xsl_01_02" / "cv.json"]
 PRIOR_LAPSE, PRIOR_ABILITY_SD = 0.001, 1.5
 
 # Parent of each generated theory: the round's starting best (generation) or
@@ -112,13 +115,17 @@ def group_of(label: str) -> str:
 
 # --- loading ---------------------------------------------------------------------------
 
-def load_entries(leaderboard: Path, replace: list[Path]) -> list[dict[str, Any]]:
+def load_entries(leaderboard: Path, replace: list[Path],
+                 add: list[Path] = ()) -> list[dict[str, Any]]:
+    """Leaderboard entries; `replace` files override same-label entries, `add` files
+    contribute labels the leaderboard lacks."""
     entries = {e["label"]: e for e in json.loads(leaderboard.read_text())}
-    for path in replace:
+    for path, adding in [(p, False) for p in replace] + [(p, True) for p in add]:
         if path.exists():
             for e in json.loads(path.read_text()):
-                if e["label"] in entries:
-                    entries[e["label"]] = {**e, "replaced_from": str(path.relative_to(ROOT))}
+                if (e["label"] in entries) != adding:
+                    src = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+                    entries[e["label"]] = {**e, "replaced_from": str(src)}
     return list(entries.values())
 
 
@@ -312,6 +319,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--leaderboard", type=Path, default=LEADERBOARD)
     ap.add_argument("--replace", type=Path, nargs="*", default=REPLACE,
                     help="leaderboards whose entries replace same-label ones (default: corrected tilles)")
+    ap.add_argument("--add", type=Path, nargs="*", default=ADD,
+                    help="leaderboards whose new labels are added (default: xsl_01/02 refits)")
     ap.add_argument("--n-prior", type=int, default=60)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--workers", type=int, default=8)
@@ -320,7 +329,7 @@ def main(argv: list[str] | None = None) -> int:
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
 
-    entries = load_entries(args.leaderboard, args.replace)
+    entries = load_entries(args.leaderboard, args.replace, args.add)
     labels = [e["label"] for e in entries]
     corpus = load_corpus(subjects=False)
     sizes = [c.n_items for c in corpus]
@@ -378,7 +387,7 @@ def main(argv: list[str] | None = None) -> int:
             "at_bound": ",".join(p for p in fit.get("at_bound", []) if p != "lapse"),
             **code_metrics(th.learn_source), **description_metrics(th.description),
             "nll": fit["nll"], "aic": fit["aic"], "bic": fit["bic"], "wsse": fit["weighted_sse"],
-            # a replacement entry (corrected tilles) was scored cold-grouped only
+            # replaced/added entries (corrected tilles, xsl_01/02) were scored cold-grouped only
             "heldout_nll": (np.nan if e["cv"].get("scheme", "unrecorded") == "cold-grouped"
                             else e["cv"]["heldout_nll"]),
             "heldout_nll_cold_grouped": cold.get(e["label"], np.nan),

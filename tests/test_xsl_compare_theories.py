@@ -9,6 +9,7 @@ from scripts.xsl.compare_theories import (
     cold_grouped,
     distance_matrix,
     experiment_profiles,
+    load_entries,
     rms_by_block,
 )
 
@@ -55,3 +56,12 @@ def test_lineage_is_a_tree_rooted_in_kachergis():
             seen.add(node)
             node = PARENTS[node]
         assert node == "kachergis"
+
+
+def test_load_entries_replaces_and_adds(tmp_path):
+    lb, rep, add = (tmp_path / f for f in ("lb.json", "rep.json", "add.json"))
+    lb.write_text(json.dumps([{"label": "a", "v": 1}, {"label": "b", "v": 1}]))
+    rep.write_text(json.dumps([{"label": "b", "v": 2}, {"label": "c", "v": 2}]))
+    add.write_text(json.dumps([{"label": "a", "v": 3}, {"label": "d", "v": 3}]))
+    got = {e["label"]: e["v"] for e in load_entries(lb, [rep], [add])}
+    assert got == {"a": 1, "b": 2, "d": 3}  # replace only overrides, add only adds
