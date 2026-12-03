@@ -1,6 +1,6 @@
 # Offline AutoCog for cross-situational word learning: summary
 
-*2026-10-20; revised 2026-11-16 and 2026-11-19 after scoring checks. Full report: [`xsl_mode_b_report.md`](xsl_mode_b_report.md); design:
+*2026-10-20; revised 2026-11-16 and 2026-11-19 after scoring checks, and 2026-12-03 with theory-comparison metrics. Full report: [`xsl_mode_b_report.md`](xsl_mode_b_report.md); design:
 [`xsl_offline_proposal.md`](xsl_offline_proposal.md); branch `xsl-offline-phase0`.*
 
 ## What was done
@@ -67,7 +67,9 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
      when whole experiments are held out). `xsl_14`'s leaderboard lead came
      mostly from warm-started folds. They are a tied cluster, so the later
      steps (exposure scaling, the debate revisions) are not established
-     improvements.
+     improvements. Their predictions confirm it: `xsl_09`–`14` differ by at
+     most .018 in predicted accuracy on the corpus, against .099 between
+     kachergis and fazly.
    - They form one lineage built on `xsl_01`: mutual-responsibility credit,
      interference instead of global decay, test-time competition for
      objects, contiguity, commitment with redistributed credit (`xsl_09`, the
@@ -95,7 +97,19 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
    - Under the stricter gate, none of 9 revisions fixed this. Those that
      moved the query most cost 31–34 held-out NLL. Within this lineage,
      fitting the repetition effect costs fit elsewhere.
-4. **Nine experiments are queued, and three stand out.** All were accepted
+4. **What the comparison metrics add** (complexity, similarity and
+   revision measures from the main AutoCog analyses):
+   - Held-out rank tracks parameter count and code length, but not
+     flexibility: later theories fit better within the same range of
+     behaviour.
+   - Code similarity predicts behavioural similarity (Mantel .76–.82).
+   - Two revisions, `xsl_04` and `xsl_09`, made nearly all the progress
+     toward people's accuracy. The debate revisions rewrote much code but
+     barely changed predictions.
+   - Two queued designs (ambiguity, object load) barely separate the
+     leading theories; retroactive reappearance separates them well. The
+     most separating experiments overall are existing corpus conditions.
+5. **Nine experiments are queued, and three stand out.** All were accepted
    at power ≥ .84, eight at ≥ .96. Three are ready for a human run:
    - **Trial order at matched counts** separates all three theories:
      `xsl_14` −.18, kachergis +.17, fazly .00.
@@ -106,7 +120,7 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
      the uncfam models predict exactly zero.
    - Three other designs are largely answered by existing corpus conditions.
      In the clearest case, kachergis is already refuted by condition 221.
-5. **Process lessons.**
+6. **Process lessons.**
    - Fitting reliability mattered as much as the theories: single-start
      fits missed optima by up to 421 NLL.
    - BIC admitted overfitting.

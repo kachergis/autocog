@@ -1,6 +1,6 @@
 # Offline AutoCog for cross-situational word learning: progress report
 
-Status: **draft, 2026-10-19; scoring checks added 2026-11-16, larger-budget rerun 2026-11-19.** It covers everything done so far: Phase 0, the
+Status: **draft, 2026-10-19; scoring checks added 2026-11-16, larger-budget rerun 2026-11-19, theory-comparison metrics 2026-12-03.** It covers everything done so far: Phase 0, the
 data bridge; Phase 1, theory generation in mode B (the full corpus visible);
 re-evaluation under three objectives; Phase 2, a debate between the best
 generated theory and the best incumbent; and a first Phase 3 run of
@@ -42,6 +42,13 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
   then adds exposure scaling (`xsl_12`) and the two debate revisions
   (`xsl_13`, `xsl_14`). From `xsl_09` on, all variants are within about 40
   held-out NLL of each other.
+- **Theory-comparison metrics (2026-12-03) explain the tie.** Measured on
+  their predictions, `xsl_09` and `xsl_11`–`14` differ by at most .018 in
+  accuracy on the corpus, against .099 between kachergis and fazly. Held-out
+  rank tracks parameter count and code length, not flexibility. Two
+  revisions (`xsl_04`, `xsl_09`) made nearly all the progress toward people's
+  accuracy; the debate revisions were large code rewrites with little
+  behavioural effect. See *Theory comparison*.
 - **Individual differences, not guessing.** Once each person's ability is
   modelled (spread 1.4–1.6 logits), every theory puts the guessing rate at
   its floor, in every cross-validation fold. The high guessing rates fitted
@@ -114,6 +121,8 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | 11-16 | **Scoring checks**: wSSE corrected to the population-mean prediction; cold-start and grouped-by-experiment CV for four theories. | `8740f84e`, `f01705b1` |
 | 11-17/19 | Cold-start CV of `xsl_09`, `xsl_11`–`14` at the robust-refit budget, random and grouped folds. | `00c88f8d` |
 | 11-19 | Cold-started, grouped CV made the default accept gate; CV results record their scheme. | `04f3fa80` |
+| 11-19 | tilles port, incumbent entry and R bridge moved to the corrected XSLmodels `tilles()`; refit and scored cold-grouped. | `20826a50`, `e5fd145b`, `d189321e` |
+| 12-03 | **Theory-comparison metrics**: complexity, prediction and code similarity, experiment discrimination and revision steps for all 19 theories. | `2576499c` |
 
 | run | what | directory |
 |---|---|---|
@@ -131,6 +140,8 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | designs 3 | the same for `xsl_14` vs kachergis | [`results/xsl/designs_xsl_14_vs_kachergis/`](../results/xsl/designs_xsl_14_vs_kachergis/) |
 | scoring checks | wSSE recomputation; cold-start and grouped CV of four theories | [`results/xsl/cv_checks/`](../results/xsl/cv_checks/) |
 | scoring checks 2 | cold-start and grouped CV of `xsl_09`, `xsl_11`–`14` at the robust-refit budget | [`results/xsl/cv_checks_robust/`](../results/xsl/cv_checks_robust/) |
+| corrected tilles | tilles refit with the corrected model, cold-grouped CV against the old port | [`results/xsl/tilles_corrected/`](../results/xsl/tilles_corrected/) |
+| theory comparison | complexity, similarity, experiment discrimination and revision steps | [`results/xsl/compare_theories/`](../results/xsl/compare_theories/) |
 
 ## Setup
 
@@ -642,6 +653,49 @@ strongest candidates for a first human run.
   retroactive design, for instance, fazly's prediction of exactly zero
   confirms its stated reason.
 - Cost ≈ $0.37 (4 LLM calls, 40k input and 29k output tokens).
+
+### Theory comparison (2026-12-03)
+
+[`scripts/xsl/compare_theories.py`](../scripts/xsl/compare_theories.py)
+applies the repo's theory-comparison measures (`compare_models.py`,
+`compare_experiments.py`, `explore_revise.py`) to the 19 leaderboard
+theories, with the corrected tilles. The experiments are the 47 corpus
+conditions and the 9 queued designs. Predictions are population-mean
+accuracies at each full fit; distances are RMS differences in accuracy, each
+condition or design weighted equally. Full tables:
+[`results/xsl/compare_theories/note.md`](../results/xsl/compare_theories/note.md).
+
+- **Rank tracks size, not flexibility.** Among generated theories, held-out
+  NLL improves with declared parameters (Spearman −.80) and code length
+  (−.86). Prior-predictive spread (60 uniform draws from the bounds) does
+  not track rank (−.03): from `xsl_04` on it is .22–.28 for nearly every
+  generated theory. The later theories fit better within about the same
+  range of behaviour. Every declared parameter is used.
+- **The top cluster behaves as one theory.** `xsl_09` and `xsl_11`–`14` are at
+  most .018 apart on the corpus and .034 on the designs. For scale,
+  kachergis vs fazly is .099 / .149 and `xsl_14` vs kachergis .084 / .131.
+  `xsl_10` is `xsl_09` (.0001), and kachergis and uncfam_attention are .005
+  apart. The generated lineage starts beside fazly (`xsl_03`) and moves to a
+  region of its own, away from both incumbent groups.
+- **Code similarity predicts behaviour.** Distances between `learn` sources
+  (normalised compression distance) correlate .76 with corpus distances and
+  .82 with design distances (Mantel). The designs order the theories almost
+  as the corpus does (.93); they separate the same pairs, more strongly.
+- **Which experiments separate theories.** The designs separate theories more
+  than a typical corpus condition (median .083 vs .064), but the four most
+  separating experiments are corpus conditions (215, 211, 222, 221).
+  Within the generated lineage, retroactive reappearance is the 2nd most
+  separating of 56 experiments. The ambiguity and object-load designs (built
+  for `xsl_14` vs kachergis) are 39th and 40th: they would not separate the
+  top cluster.
+- **Revisions.** Each theory's parent is the one the generator was told to
+  build on, or the debate's target (11 steps on the leaderboard). `xsl_04`
+  and `xsl_09` made nearly all the progress toward people's accuracy (RMS
+  −.009 and −.014). No other step gained more than .0034, and four moved
+  away. At most 31% of any step's behavioural change went toward the data.
+  The debate revisions changed the code a lot (compression distance .19,
+  .22; about 80 tokens each) and the predictions little (.012, .007), and both
+  lost under cold-grouped CV (+15, +7 NLL).
 
 ## Caveats
 
