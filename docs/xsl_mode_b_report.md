@@ -26,7 +26,8 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
   0.505). The twelve generated theories refitted first under this objective
   (`xsl_03`–`14`) rank above all six incumbents. Of the first two, refitted
   later (cold grouped CV only), `xsl_01` beats kachergis by 79 NLL but
-  `xsl_02` trails it by 185.
+  `xsl_02` trails it by 185. Cold grouped, `xsl_03` is 170 ahead of
+  kachergis and 65 behind the top cluster's best.
 - **Scoring checks (2026-11-16) confirm the lead over the incumbents but
   not the order at the top.** With cold-started folds, and with folds that
   hold out whole experiments, `xsl_14` stays at least 205 NLL ahead of
@@ -129,6 +130,7 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | 11-19 | tilles port, incumbent entry and R bridge moved to the corrected XSLmodels `tilles()`; refit and scored cold-grouped. | `20826a50`, `e5fd145b`, `d189321e` |
 | 12-03 | **Theory-comparison metrics**: complexity, prediction and code similarity, experiment discrimination and revision steps for all 19 theories. | `2576499c` |
 | 12-03 | `xsl_01`, `xsl_02` refit under random ability (cold grouped CV) and added to the comparison (21 theories). | `b4e5e040` |
+| 12-03 | Cold grouped CV of `xsl_03` at the robust-refit budget (17,043.8). | this commit |
 
 | run | what | directory |
 |---|---|---|
@@ -145,7 +147,7 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | designs 2 | the same for kachergis vs fazly | [`results/xsl/designs_kachergis_vs_inc_fazly/`](../results/xsl/designs_kachergis_vs_inc_fazly/) |
 | designs 3 | the same for `xsl_14` vs kachergis | [`results/xsl/designs_xsl_14_vs_kachergis/`](../results/xsl/designs_xsl_14_vs_kachergis/) |
 | scoring checks | wSSE recomputation; cold-start and grouped CV of four theories | [`results/xsl/cv_checks/`](../results/xsl/cv_checks/) |
-| scoring checks 2 | cold-start and grouped CV of `xsl_09`, `xsl_11`–`14` at the robust-refit budget | [`results/xsl/cv_checks_robust/`](../results/xsl/cv_checks_robust/) |
+| scoring checks 2 | cold-start and grouped CV of `xsl_09`, `xsl_11`–`14` at the robust-refit budget; grouped only for `xsl_03` | [`results/xsl/cv_checks_robust/`](../results/xsl/cv_checks_robust/) |
 | corrected tilles | tilles refit with the corrected model, cold-grouped CV against the old port | [`results/xsl/tilles_corrected/`](../results/xsl/tilles_corrected/) |
 | early theories | `xsl_01`, `xsl_02` refit under random ability, cold-grouped CV | [`results/xsl/subject_xsl_01_02/`](../results/xsl/subject_xsl_01_02/) |
 | theory comparison | complexity, similarity, experiment discrimination and revision steps | [`results/xsl/compare_theories/`](../results/xsl/compare_theories/) |
@@ -681,9 +683,9 @@ condition or design weighted equally. Full tables:
   (−.86). Prior-predictive spread (60 uniform draws from the bounds) does
   not track rank (−.03): from `xsl_04` on it is .22–.28 for nearly every
   generated theory. The later theories fit better within about the same
-  range of behaviour. Every declared parameter is used. Over the 10 theories
-  with a cold grouped score, parameter count still tracks rank (−.87) but
-  code length barely does (−.26): `xsl_01`, the shortest theory (4
+  range of behaviour. Every declared parameter is used. Over the 11 theories
+  with a cold grouped score, parameter count still tracks rank (−.89) but
+  code length barely does (−.31): `xsl_01`, the shortest theory (4
   parameters, 146 tokens), is 79 NLL ahead of kachergis. `xsl_02` is 185
   behind kachergis and level with fazly, so not every generated theory
   beats every incumbent. `xsl_01` is also the only theory that keeps a
@@ -711,7 +713,9 @@ condition or design weighted equally. Full tables:
   build on, or the debate's target (14 steps from kachergis). The first
   three were full rewrites (code distance .69–.75, behaviour .085–.122);
   `xsl_01` gained 79 held-out NLL on kachergis while moving slightly away
-  from people's condition means. After those, `xsl_04` and `xsl_09` made
+  from people's condition means. `xsl_03` gained 355 on `xsl_02` (cold
+  grouped), the largest held-out gain of any step, and is the best of all
+  scored theories on the freq369 family. After those, `xsl_04` and `xsl_09` made
   nearly all the progress toward people's accuracy (RMS −.009 and −.014).
   No other later step gained more than .0034, and four moved away. At most 31% of any step's behavioural change went toward the data.
   The debate revisions changed the code a lot (compression distance .19,
@@ -938,8 +942,10 @@ uv run python main_xsl_debate.py --a xsl_12 --b inc_fazly --gate nll_and_query -
 .venv/bin/python scripts/xsl/cv_checks.py report
 .venv/bin/python scripts/xsl/cv_checks.py run --out results/xsl/cv_checks_robust \
     --labels xsl_14 xsl_13 xsl_12 xsl_11 xsl_09 --popsize 12 --maxiter 60 --restarts 2 --workers 13
+.venv/bin/python scripts/xsl/cv_checks.py run --out results/xsl/cv_checks_robust \
+    --labels xsl_03 --splits grouped --popsize 12 --maxiter 60 --restarts 2 --workers 12
 .venv/bin/python scripts/xsl/cv_checks.py report --out results/xsl/cv_checks_robust \
-    --labels xsl_14 xsl_13 xsl_12 xsl_11 xsl_09
+    --labels xsl_14 xsl_13 xsl_12 xsl_11 xsl_09 xsl_03
 ```
 
 ```bash

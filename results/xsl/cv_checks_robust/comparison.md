@@ -39,6 +39,7 @@ Same 5 folds (`cv_folds(47, 5, seed=0)`), each fold fitted from scratch (popsize
 | xsl_12 | 16 | 16905.5 | 16906.6 | +1.1 | 67392.3 | 67391.6 | -0.7 | 0.3893 | 29 |
 | xsl_11 | 16 | 16913.6 | 16916.2 | +2.6 | 67420.8 | 67426.7 | +5.9 | 0.3910 | 50 |
 | xsl_09 | 15 | 16921.7 | 16927.8 | +6.1 | 67425.9 | 67433.6 | +7.6 | 0.3996 | 69 |
+| xsl_03 | 7 | 17050.6 | pending | | 68031.5 | | | | |
 
 Gap to `xsl_14` in held-out NLL (positive: worse than `xsl_14`):
 
@@ -48,6 +49,7 @@ Gap to `xsl_14` in held-out NLL (positive: worse than `xsl_14`):
 | xsl_12 | +25.4 | -1.4 |
 | xsl_11 | +33.4 | +8.1 |
 | xsl_09 | +41.6 | +19.8 |
+| xsl_03 | +170.4 | pending |
 
 ## 3. Grouped CV: experiment families kept whole
 
@@ -66,6 +68,7 @@ Folds from `cv_folds(47, 5, seed=0, groups=[experiment_family(c.label) ...])`, f
 | xsl_12 | 16 | 16906.6 | 16978.4 | +71.7 | 0.4097 | 4205.7, 4056.8, 2949.4, 2630.5, 3136.0 |
 | xsl_11 | 16 | 16916.2 | 17007.9 | +91.7 | 0.4065 | 4210.0, 4083.5, 2952.1, 2631.9, 3130.4 |
 | xsl_09 | 15 | 16927.8 | 17002.5 | +74.7 | 0.4100 | 4211.4, 4075.0, 2953.6, 2633.5, 3129.0 |
+| xsl_03 | 7 | pending | 17043.8 |  | 0.4842 | 4251.4, 3996.5, 2964.6, 2663.9, 3167.3 |
 
 Gap to `xsl_14` in held-out NLL:
 
@@ -75,12 +78,13 @@ Gap to `xsl_14` in held-out NLL:
 | xsl_12 | -1.4 | -22.3 |
 | xsl_11 | +8.1 | +7.2 |
 | xsl_09 | +19.8 | +1.9 |
+| xsl_03 | pending | +43.1 |
 
 Held-out NLL under grouped folds, summed by family:
 
-| family | n conditions | xsl_14 | xsl_13 | xsl_12 | xsl_11 | xsl_09 |
-|---|---|---|---|---|---|---|
-| single-condition families | 24 | 8000.1 | 8000.2 | 8007.1 | 8007.2 | 8007.4 |
-| filt | 12 | 4224.9 | 4222.1 | 4205.7 | 4210.0 | 4211.4 |
-| freq369 | 6 | 3204.9 | 3202.3 | 3195.9 | 3221.1 | 3213.5 |
-| temporal_contiguity | 5 | 1570.7 | 1569.3 | 1569.7 | 1569.6 | 1570.2 |
+| family | n conditions | xsl_14 | xsl_13 | xsl_12 | xsl_11 | xsl_09 | xsl_03 |
+|---|---|---|---|---|---|---|---|
+| single-condition families | 24 | 8000.1 | 8000.2 | 8007.1 | 8007.2 | 8007.4 | 8102.9 |
+| filt | 12 | 4224.9 | 4222.1 | 4205.7 | 4210.0 | 4211.4 | 4251.4 |
+| freq369 | 6 | 3204.9 | 3202.3 | 3195.9 | 3221.1 | 3213.5 | 3119.4 |
+| temporal_contiguity | 5 | 1570.7 | 1569.3 | 1569.7 | 1569.6 | 1570.2 | 1570.0 |

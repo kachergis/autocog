@@ -26,7 +26,7 @@ Files: `theories.csv`, `pairwise.csv`, `distances_*.csv`, `experiments.csv`, `re
 | xsl_14 | 15 | 730 | .273 | .138 | 16,880 |
 | xsl_09 | 13 | 526 | .248 | .140 | 16,922 |
 | xsl_04 | 7 | 290 | .219 | .154 | 16,991 |
-| xsl_03 | 5 | 244 | .097 | .163 | 17,051 |
+| xsl_03 | 5 | 244 | .097 | .163 | 17,051 (cold grouped 17,044) |
 | xsl_02 | 5 | 478 | .245 | .169 | 17,398 (cold grouped) |
 | xsl_01 | 4 | 146 | .163 | .171 | 17,135 (cold grouped) |
 | kachergis | 3 | 307 | .168 | .168 | 17,135 (cold grouped 17,214) |
@@ -35,8 +35,8 @@ Files: `theories.csv`, `pairwise.csv`, `distances_*.csv`, `experiments.csv`, `re
 
 - **Rank follows size.** Held-out NLL improves with declared free parameters (Spearman
   −.80 among generated theories, −.92 over all) and with code length (−.86 among generated
-  theories). Over the 10 theories with a cold grouped score, the parameter correlation holds
-  (−.87) but code length barely matters (−.26): `xsl_01`, the shortest theory, beats kachergis.
+  theories). Over the 11 theories with a cold grouped score, the parameter correlation holds
+  (−.89) but code length barely matters (−.31): `xsl_01`, the shortest theory, beats kachergis.
 - **Flexibility does not follow rank** (−.03 among generated theories). Prior-predictive SD
   is about .22–.28 for nearly every generated theory from `xsl_04` on, against .08 for fazly
   and .17 for kachergis. More parameters did not make the later theories more flexible in
@@ -130,7 +130,7 @@ revision target.
 |---|---|---|---|---|---|---|
 | kachergis → 01 | .122 | .71 | −.0025 | −.02 | | −79 |
 | 01 → 02 | .091 | .75 | +.0014 | .02 | | +264 |
-| 02 → 03 | .085 | .69 | +.0060 | .07 | | |
+| 02 → 03 | .085 | .69 | +.0060 | .07 | | −355 |
 | 03 → 04 | .054 | .17 | +.0093 | .17 | −59 | |
 | 04 → 05 | .016 | .14 | −.0003 | −.02 | +5 | |
 | 05 → 06 | .003 | .10 | −.0007 | −.21 | +3 | |
@@ -143,6 +143,13 @@ revision target.
 | 12 → 13 (debate) | .012 | .19 | +.0010 | .08 | −19 | +15 |
 | 13 → 14 (debate) | .007 | .22 | +.0013 | .18 | −6 | +7 |
 
+- **`xsl_03` was the largest held-out gain of any step.** Cold grouped, it is 355 NLL better than
+  `xsl_02` and 91 better than `xsl_01`, 170 ahead of kachergis and 65 behind the top cluster's
+  best (`xsl_12`). It is the best of all scored theories on the freq369 family (3,119 against
+  3,196–3,221 for the top cluster). Its cold grouped score (17,044) is within 7 of its stored
+  warm-random one, unlike the top cluster's (72–120 worse); see
+  [`../cv_checks_robust`](../cv_checks_robust/comparison.md), where only grouped folds were run
+  for it.
 - **The first three steps were rewrites.** Each changed the code almost entirely (NCD .69–.75)
   and moved predictions by .085–.122, two to ten times any later step. `xsl_01` is 79 NLL
   better than kachergis held out, yet slightly further from people's mean accuracies (−.0025):
@@ -164,8 +171,8 @@ revision target.
 ## Caveats
 
 - `xsl_01` and `xsl_02` have only cold grouped held-out scores (no stored warm-random ones),
-  and `xsl_03` has no cold grouped score, so Δ held-out NLL is missing for the steps around
-  them.
+  and `xsl_04`–`08` have no cold grouped score, so one of the two Δ held-out NLL columns is
+  missing for those steps.
 - RMS distance from people weights conditions equally, not by number of people. It is a
   descriptive distance, not the likelihood.
 - Prior-predictive draws are uniform on the declared bounds, so some bounds (fazly's

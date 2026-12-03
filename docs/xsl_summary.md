@@ -59,6 +59,7 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
      (`xsl_03`–`14`) rank above all six incumbents. Of the first two,
      refitted later, `xsl_01` beats kachergis (by 79 held-out NLL) but
      `xsl_02`, a propose-but-verify detour, trails it by 185.
+     `xsl_03`, which undid that detour, is 170 ahead of kachergis.
    - **This lead survived three scoring checks**: cold-started folds, folds
      that hold out whole experiments, and a bootstrap over conditions (95%
      interval −381 to −139 against kachergis). `xsl_14` stays at least 205
