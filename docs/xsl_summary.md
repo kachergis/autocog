@@ -60,6 +60,11 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
      refitted later, `xsl_01` beats kachergis (by 79 held-out NLL) but
      `xsl_02`, a propose-but-verify detour, trails it by 185.
      `xsl_03`, which undid that detour, is 170 ahead of kachergis.
+   - **Only three steps hold up held out.** Under cold grouped CV,
+     kachergis 17,214 → `xsl_01` 17,135 → `xsl_03`–`08` 17,040–17,062 (tied)
+     → `xsl_09`–`14` 16,978–17,008 (tied). Test-time competition
+     (`xsl_04`), which looked like a 59-point gain on warm folds, gains
+     nothing.
    - **This lead survived three scoring checks**: cold-started folds, folds
      that hold out whole experiments, and a bootstrap over conditions (95%
      interval −381 to −139 against kachergis). `xsl_14` stays at least 205
@@ -76,7 +81,7 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
    - They form one lineage built on `xsl_01` (`xsl_02` was a side branch): mutual-responsibility credit,
      interference instead of global decay, test-time competition for
      objects, contiguity, commitment with redistributed credit (`xsl_09`, the
-     decisive step), and exposure scaling.
+     decisive later step), and exposure scaling.
 2. **Individual differences, not guessing.**
    - Once each person's ability is modelled (SD 1.4–1.6 logits), every
      theory drives the guessing rate to zero.
@@ -109,7 +114,8 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
    - The first steps (kachergis → `xsl_01` → `02` → `03`) were full
      rewrites; `xsl_03` undid `xsl_02` and behaves almost like `xsl_01`.
      After that, two revisions, `xsl_04` and `xsl_09`, made nearly all the
-     progress toward people's accuracy. The debate revisions rewrote much
+     progress toward people's condition means, but only `xsl_09` also
+     gained held out. The debate revisions rewrote much
      code but barely changed predictions.
    - Two queued designs (ambiguity, object load) barely separate the
      leading theories; retroactive reappearance separates them well. The
