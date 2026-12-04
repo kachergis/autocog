@@ -1,6 +1,6 @@
 # Offline AutoCog for cross-situational word learning: summary
 
-*2026-10-20; revised 2026-11-16 and 2026-11-19 after scoring checks, and 2026-12-03 with theory-comparison metrics. Full report: [`xsl_mode_b_report.md`](xsl_mode_b_report.md); design:
+*2026-10-20; revised 2026-11-16 and 2026-11-19 after scoring checks, 2026-12-03 with theory-comparison metrics, and 2026-12-04 with a lesion study of `xsl_09`. Full report: [`xsl_mode_b_report.md`](xsl_mode_b_report.md); design:
 [`xsl_offline_proposal.md`](xsl_offline_proposal.md); branch `xsl-offline-phase0`.*
 
 ## What was done
@@ -83,6 +83,20 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
      interference instead of global decay, test-time competition for
      objects, contiguity, commitment with redistributed credit (`xsl_09`, the
      decisive later step), and exposure scaling.
+   - **A lesion study shrinks `xsl_09` from 15 to 11 parameters without
+     loss** (held-out 16,965.5 vs 17,002.5; the gain was selected on the same
+     folds, so it is optimistic). Its bound-hitting `xi` and `lam`, and its
+     unstable saturation and object-count decay terms, can go. What carries
+     the theory is a commitment boost: once a word's dominant object holds
+     most of its association, that pair is strengthened further on each
+     exposure (removing it costs 75). Claim exclusion with redistributed
+     credit, the idea `xsl_09` is named for, adds nothing once the boost is
+     there. One form of competition between words for objects is needed,
+     either exclusion or test-time competition. So the best-supported
+     account is interference-limited learning (`xsl_01`/`03`) plus
+     contiguity, a commitment boost and one competition mechanism, with
+     10–11 parameters. The boost's size and threshold still trade off at
+     their bounds.
 2. **Individual differences, not guessing.**
    - Once each person's ability is modelled (SD 1.4–1.6 logits), every
      theory drives the guessing rate to zero.
@@ -180,8 +194,9 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
    separately. This guards against having overfit the fixed CV split over
    many rounds.
 5. **Housekeeping.**
-   - Reparameterise the commitment-gated family, where `lam` and `xi` sit at
-     their bounds.
+   - Reparameterise the commitment-gated family along the lesion study's
+     lines (drop `xi`, `lam`, `Mmax`, `p`), and check the reduced theory on
+     a second fold seed.
    - Fix the guessing rate at 0.
    - Robustly refit the incumbents that only have standard fits.
 6. **Later: mode A** (sequential unsealing of the corpus), for a

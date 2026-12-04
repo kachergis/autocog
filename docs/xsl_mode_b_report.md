@@ -60,6 +60,17 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
   behavioural effect. The first three steps (kachergis → `xsl_01` → `02` →
   `03`) were full rewrites that moved predictions two to ten times as much as
   any later step. See *Theory comparison*.
+- **A lesion study of `xsl_09` (2026-12-04) shrinks it.** Pinning `xi` and
+  `lam` at their bounds and removing saturation (`Mmax`) and object-count
+  decay scaling (`p`) leaves 11 parameters and does not hurt held out:
+  16,965.5, against 17,002.5 for `xsl_09`. That gain was selected on the
+  same folds, so it is not an unbiased estimate. What carries the theory is
+  the commitment boost for dominant word–object pairs: without it the
+  reduced theory loses 75. Claim exclusion with redistributed credit, the
+  idea `xsl_09` is named for, adds nothing once the boost is there. The
+  theory needs one form of competition between words for objects, either
+  claim exclusion or test-time competition, but not both. Bound-hitting
+  parameters remain (`kc`, `th`). See *Lesion study of `xsl_09`*.
 - **Individual differences, not guessing.** Once each person's ability is
   modelled (spread 1.4–1.6 logits), every theory puts the guessing rate at
   its floor, in every cross-validation fold. The high guessing rates fitted
@@ -138,6 +149,7 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | 12-03 | Cold grouped CV of `xsl_03` at the robust-refit budget (17,043.8). | `8ea7be97` |
 | 12-03 | Cold grouped CV of `xsl_04`–`08` at the robust-refit budget: `xsl_03`–`08` tied at 17,040–17,062. | `842d58c2` |
 | 12-03 | Cold grouped CV of `xsl_10`, the same theory as `xsl_09`: 17,007.8 vs 17,002.5, a direct measure of refit noise. | `08295b3a` |
+| 12-04 | **Lesion study of `xsl_09`**: 12 variants with parameters pinned, cold grouped CV. 11 parameters do as well as 15; the commitment boost carries the theory. | (this commit) |
 
 | run | what | directory |
 |---|---|---|
@@ -158,6 +170,7 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | corrected tilles | tilles refit with the corrected model, cold-grouped CV against the old port | [`results/xsl/tilles_corrected/`](../results/xsl/tilles_corrected/) |
 | early theories | `xsl_01`, `xsl_02` refit under random ability, cold-grouped CV | [`results/xsl/subject_xsl_01_02/`](../results/xsl/subject_xsl_01_02/) |
 | theory comparison | complexity, similarity, experiment discrimination and revision steps | [`results/xsl/compare_theories/`](../results/xsl/compare_theories/) |
+| lesion | `xsl_09` with parameters pinned to remove mechanisms, cold-grouped CV | [`results/xsl/lesion_xsl_09/`](../results/xsl/lesion_xsl_09/) |
 
 ## Setup
 
@@ -732,6 +745,56 @@ condition or design weighted equally. Full tables:
   .22; about 80 tokens each) and the predictions little (.012, .007), and both
   lost under cold-grouped CV (+15, +7 NLL).
 
+### Lesion study of `xsl_09` (2026-12-04)
+
+[`scripts/xsl/lesion.py`](../scripts/xsl/lesion.py) asks which of
+`xsl_09`'s 15 fitted parameters and six mechanisms earn their place. Each
+variant pins parameters to fixed values in its own parameter block, so the
+learner code is unchanged, and is scored like the generated theories in
+`cv_checks_robust`: cold-started fits on the 5 experiment-grouped folds at
+popsize 12, maxiter 60, 2 restarts. Refit noise there is about 5 in total
+(`xsl_09` vs `xsl_10`). Full tables:
+[`results/xsl/lesion_xsl_09/note.md`](../results/xsl/lesion_xsl_09/note.md).
+
+| variant | removed | k | held-out NLL | vs lean |
+|---|---|---|---|---|
+| `xsl_09` | (reference) | 15 | 17,002.5 | +37.0 |
+| `xsl_08` | (its parent: no commitment) | 13 | 17,040.5 | +74.9 |
+| `xsl_03` | (reference) | 7 | 17,043.8 | +78.3 |
+| pin | `xi` = 1, `lam` = 6 (both at a bound on nearly every fold) | 13 | 17,007.3 | +41.7 |
+| lean | pin, no saturation (`Mmax`), no object-count decay scaling (`p`) | 11 | 16,965.5 | 0 |
+| lean − exclusion | `xi` = 0 | 11 | 16,960.1 | −5.4 |
+| lean − test competition | `b` = 0 | 10 | 16,971.9 | +6.4 |
+| lean − contiguity | `r` = `rho` = 0 | 9 | 16,983.5 | +18.0 |
+| core | `xi` = `b` = 0 | 10 | 17,002.7 | +37.2 |
+| lean − boost (`lam` free) | `kc` = 0 | 11 | 17,040.8 | +75.2 |
+| lean − commitment (`lam` free) | `kc` = `xi` = 0 | 10 | 17,023.5 | +58.0 |
+
+- **Four parameters go without loss.** `xi` and `lam` sit at their bounds,
+  and pinning them costs nothing (+4.7). Removing `Mmax` and `p` as well
+  gains 37: 33 worse on the held-out filtering family, 68 better on freq369,
+  so these two parameters fit filtering and extrapolate badly.
+- **The commitment boost carries the theory.** Once a word's dominant
+  object holds most of its association, the boost strengthens that pair on
+  every exposure. Removing it costs 75; removing all commitment costs 58.
+  With the boost in place, claim exclusion and its redistributed credit add
+  nothing (−5). The step from `xsl_08` added threshold, boost and exclusion
+  together, and `xsl_09`'s name and rationale credit the part that does not
+  matter.
+- **One form of competition between words for objects is needed.** Removing
+  claim exclusion or test-time competition alone costs at most 6; removing
+  both costs 37.
+- **Identifiability improves but is not solved.** `p` and `Mmax`, the
+  parameters that moved most between refits, are gone. But `kc` still
+  reaches 40 on some fold and `th` reaches .9 in core and lean − exclusion:
+  a very strong boost for very dominant pairs, whose size and threshold
+  trade off.
+- **Selection.** The pins were chosen from fits on these folds, and lean
+  and lean − exclusion are the best of 12 variants scored on them, so their
+  margins over `xsl_09` are optimistic. The no-commitment lesion was also run
+  with `lam` pinned at 6. That cost 150, not 58: the pin is justified only
+  while commitment is on.
+
 ## Caveats
 
 - **One lineage, one LLM.** Every leading theory refines `xsl_01`, and only
@@ -739,7 +802,8 @@ condition or design weighted equally. Full tables:
   the lineage has hit a limit, not that the problem is unsolvable.
 - **Over-parameterisation.** The commitment-gated family has parameters at
   their bounds (see the leaderboard). Its predictions are validated; its
-  parameter values are not.
+  parameter values are not. The lesion study removes four of `xsl_09`'s
+  parameters without loss, but `kc` and `th` still reach their bounds.
 - **Adaptive overfitting of the CV split.** The generator saw per-condition
   held-out results on a fixed split every round, so the split itself may be
   overfit. The sealed holdouts are the guard and have not been used.
@@ -819,9 +883,13 @@ the run resumed from its saved state.
      but it reused the one-word-per-trial lever three times.
    - Target the open filtering interaction (early × late exposure), where
      both theories are wrong.
-3. **Reparameterise the commitment-gated family** (`lam` and `xi` at their
-   bounds), and fix `lapse` at 0 under random ability: one fewer parameter
-   for every theory.
+3. **Reparameterise the commitment-gated family.** The lesion study
+   (`xsl_09`) shows it can lose `xi`, `lam`, `Mmax` and `p`, and keep one of
+   claim exclusion or test-time competition. Still open: which of `Mmax` and
+   `p` causes the freq369 extrapolation failure, the `kc`/`th` trade-off (and
+   the hard-coded `steep`), and whether the reduced theory's gain survives a
+   second fold seed. Also fix `lapse` at 0 under random ability: one fewer
+   parameter for every theory.
 4. **Robustly refit** the theories that only have standard fits (‡).
 5. **Evaluate once on the sealed holdouts**, reporting adults and children
    separately.
@@ -965,6 +1033,12 @@ uv run python main_xsl_debate.py --a xsl_12 --b inc_fazly --gate nll_and_query -
     --source_objective binomial --objective subject --out results/xsl/subject_xsl_01_02 \
     --labels xsl_01 xsl_02 --workers 12
 .venv/bin/python scripts/xsl/compare_theories.py --workers 12
+```
+
+```bash
+# lesion study of xsl_09: variants with parameters pinned, cold-grouped CV (resumable)
+.venv/bin/python scripts/xsl/lesion.py run --workers 12
+.venv/bin/python scripts/xsl/lesion.py report
 ```
 
 ```bash
