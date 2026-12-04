@@ -29,24 +29,26 @@ Files: `theories.csv`, `pairwise.csv`, `distances_*.csv`, `experiments.csv`, `re
 | xsl_03 | 5 | 244 | .097 | .163 | 17,051 (cold grouped 17,044) |
 | xsl_02 | 5 | 478 | .245 | .169 | 17,398 (cold grouped) |
 | xsl_01 | 4 | 146 | .163 | .171 | 17,135 (cold grouped) |
+| uncfam_gamma | 4 | 316 | .204 | .173 | 17,177 (cold grouped 17,171) |
 | kachergis | 3 | 307 | .168 | .168 | 17,135 (cold grouped 17,214) |
 | fazly | 2 | 219 | .078 | .167 | 17,154 (cold grouped 17,420) |
 | tilles (corrected) | 3 | 819 | .173 | .191 | 17,463 (cold grouped) |
 
 - **Rank follows size.** Held-out NLL improves with declared free parameters (Spearman
   −.80 among generated theories, −.92 over all) and with code length (−.86 among generated
-  theories). Over the 17 theories with a cold grouped score (every generated theory plus kachergis,
-  fazly and tilles), the parameter correlation holds (−.89 among generated, −.93 over all) and
-  code length matters less (−.74, −.47): `xsl_01`, the shortest
-  theory, beats kachergis.
+  theories). All 21 theories now have a cold grouped score at the robust fold budget. The
+  parameter correlation holds (−.89 among generated, −.94 over all, −.71 among the seven
+  incumbents) and code length matters less (−.74, −.57): `xsl_01`, the shortest theory, beats
+  every incumbent. Cold grouped, the best incumbent is uncfam_gamma (17,171), 43 ahead of
+  kachergis.
 - **Flexibility does not follow rank** (−.03 among generated theories). Prior-predictive SD
   is about .22–.28 for nearly every generated theory from `xsl_04` on, against .08 for fazly
   and .17 for kachergis. More parameters did not make the later theories more flexible in
   what they can predict. They made them fit better within roughly the same range.
-- **`xsl_01` and `xsl_02` bracket the incumbents.** Cold grouped, `xsl_01` is 79 NLL ahead of
-  kachergis and 285 ahead of fazly. `xsl_02` is 264 behind `xsl_01` and 185 behind kachergis,
-  21 ahead of fazly (whose score had a smaller fold budget, so that gap is within noise). So not
-  every generated theory beats every incumbent: `xsl_02` loses to kachergis.
+- **`xsl_01` and `xsl_02` bracket the incumbents.** Cold grouped, `xsl_01` is 36 NLL ahead of
+  uncfam_gamma, 79 ahead of kachergis and 285 ahead of fazly. `xsl_02` is 264 behind `xsl_01`,
+  227 behind uncfam_gamma and 21 ahead of fazly. So not every generated theory beats every
+  incumbent: `xsl_02` loses to uncfam_gamma, kachergis and uncfam_attention.
 - **`xsl_01` keeps some guessing.** It is the only theory whose lapse does not go to its floor
   (.019), with `g` and `ch_dec` at their bounds: low choice decisiveness plus guessing.
 - **No dead parameters.** Every declared parameter is read by `learn`, or by the scorer in the
@@ -196,9 +198,10 @@ revision target.
 
 - `xsl_01` and `xsl_02` have only cold grouped held-out scores (no stored warm-random ones),
   so the warm Δ held-out NLL is missing for the steps around them.
-- Generated theories' cold grouped folds used the robust budget (popsize 12, maxiter 60, 2
-  restarts); kachergis's and fazly's used 10 / 40 / 2. Differences under about 20 NLL are within
-  fold-level optimiser noise, and there is one fold split.
+- Every theory's cold grouped folds used the robust budget (popsize 12, maxiter 60, 2
+  restarts). Kachergis and fazly were first scored at 10 / 40 / 2; the larger budget moved
+  each by 0.1. Refitting the same theory differs by about 5 (`xsl_09`/`xsl_10`), and there is
+  one fold split.
 - RMS distance from people weights conditions equally, not by number of people. It is a
   descriptive distance, not the likelihood.
 - Prior-predictive draws are uniform on the declared bounds, so some bounds (fazly's

@@ -24,10 +24,11 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
   best incumbent, kachergis (16,880.2 vs 17,135.1), and 273 better than fazly
   (17,153.6). It also has the lowest held-out weighted SSE (0.363; fazly
   0.505). The twelve generated theories refitted first under this objective
-  (`xsl_03`–`14`) rank above all six incumbents. Of the first two, refitted
-  later (cold grouped CV only), `xsl_01` beats kachergis by 79 NLL but
-  `xsl_02` trails it by 185. Cold grouped, `xsl_03`–`08` are 152–173 ahead
-  of kachergis and tied with each other (17,040–17,062).
+  (`xsl_03`–`14`) rank above all six incumbents. Under cold grouped CV at
+  the robust budget, now run for every theory, the best incumbent is
+  uncfam_gamma (17,171.0), not kachergis (17,213.8). `xsl_01` beats it by 36
+  NLL; `xsl_02` trails it by 227. `xsl_03`–`08` are 110–131 ahead of it and
+  tied with each other (17,040–17,062), and `xsl_09`–`14` are 163–193 ahead.
 - **Scoring checks (2026-11-16) confirm the lead over the incumbents but
   not the order at the top.** With cold-started folds, and with folds that
   hold out whole experiments, `xsl_14` stays at least 205 NLL ahead of
@@ -149,7 +150,8 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | 12-03 | Cold grouped CV of `xsl_03` at the robust-refit budget (17,043.8). | `8ea7be97` |
 | 12-03 | Cold grouped CV of `xsl_04`–`08` at the robust-refit budget: `xsl_03`–`08` tied at 17,040–17,062. | `842d58c2` |
 | 12-03 | Cold grouped CV of `xsl_10`, the same theory as `xsl_09`: 17,007.8 vs 17,002.5, a direct measure of refit noise. | `08295b3a` |
-| 12-04 | **Lesion study of `xsl_09`**: 12 variants with parameters pinned, cold grouped CV. 11 parameters do as well as 15; the commitment boost carries the theory. | (this commit) |
+| 12-04 | **Lesion study of `xsl_09`**: 12 variants with parameters pinned, cold grouped CV. 11 parameters do as well as 15; the commitment boost carries the theory. | `5c449a1d` |
+| 12-04 | Cold grouped CV of the six other incumbents at the robust budget: uncfam_gamma (17,171.0) is the best incumbent, 43 ahead of kachergis; `xsl_01` beats it by 36. | (this commit) |
 
 | run | what | directory |
 |---|---|---|
@@ -166,7 +168,7 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | designs 2 | the same for kachergis vs fazly | [`results/xsl/designs_kachergis_vs_inc_fazly/`](../results/xsl/designs_kachergis_vs_inc_fazly/) |
 | designs 3 | the same for `xsl_14` vs kachergis | [`results/xsl/designs_xsl_14_vs_kachergis/`](../results/xsl/designs_xsl_14_vs_kachergis/) |
 | scoring checks | wSSE recomputation; cold-start and grouped CV of four theories | [`results/xsl/cv_checks/`](../results/xsl/cv_checks/) |
-| scoring checks 2 | cold-start and grouped CV of `xsl_09`, `xsl_11`–`14` at the robust-refit budget; grouped only for `xsl_03`–`08` and `xsl_10` | [`results/xsl/cv_checks_robust/`](../results/xsl/cv_checks_robust/) |
+| scoring checks 2 | cold-start and grouped CV of `xsl_09`, `xsl_11`–`14` at the robust-refit budget; grouped only for `xsl_03`–`08`, `xsl_10` and the incumbents | [`results/xsl/cv_checks_robust/`](../results/xsl/cv_checks_robust/) |
 | corrected tilles | tilles refit with the corrected model, cold-grouped CV against the old port | [`results/xsl/tilles_corrected/`](../results/xsl/tilles_corrected/) |
 | early theories | `xsl_01`, `xsl_02` refit under random ability, cold-grouped CV | [`results/xsl/subject_xsl_01_02/`](../results/xsl/subject_xsl_01_02/) |
 | theory comparison | complexity, similarity, experiment discrimination and revision steps | [`results/xsl/compare_theories/`](../results/xsl/compare_theories/) |
@@ -281,6 +283,24 @@ robust-refit budget (popsize 12, maxiter 60, 2 restarts; about 61 CPU-hours):
 | `xsl_12` | 16,905.5 | 16,906.6 | **16,978.4** |
 | `xsl_11` | 16,913.6 | 16,916.2 | 17,007.9 |
 | `xsl_09` | 16,921.7 | 16,927.8 | 17,002.5 |
+
+The incumbents were later (2026-12-04) rerun cold on the grouped folds at the
+same budget (tilles, corrected, had been already):
+
+| held-out NLL, cold, grouped folds, robust budget | k | NLL | vs `xsl_03` (17,043.8) |
+|---|---|---|---|
+| uncfam_gamma | 6 | 17,171.0 | +127.2 |
+| kachergis | 5 | 17,213.8 | +170.0 |
+| uncfam_attention | 5 | 17,233.1 | +189.3 |
+| fazly | 4 | 17,419.7 | +375.9 |
+| tilles (corrected) | 5 | 17,463.1 | +419.3 |
+| Bayesian_decay | 5 | 17,739.3 | +695.5 |
+| baseline | 2 | 24,084.4 | +7,040.6 |
+
+The larger budget changes nothing for kachergis and fazly (+0.1 each). But
+uncfam_gamma, not kachergis, is the best incumbent cold grouped, 43 ahead of
+kachergis. It is as good as the top cluster on the held-out filtering family
+(4,222 vs 4,206–4,225) and loses on the single-condition families.
 
 - **The lead over the incumbents holds.** `xsl_14` is at least 205 NLL ahead
   of both in every variant. A bootstrap over conditions on the leaderboard
@@ -703,10 +723,12 @@ condition or design weighted equally. Full tables:
   (−.86). Prior-predictive spread (60 uniform draws from the bounds) does
   not track rank (−.03): from `xsl_04` on it is .22–.28 for nearly every
   generated theory. The later theories fit better within about the same
-  range of behaviour. Every declared parameter is used. Over the 17 theories
-  with a cold grouped score, parameter count still tracks rank (−.93; −.89
-  among generated) and code length less so (−.47; −.74): `xsl_01`, the shortest theory (4
-  parameters, 146 tokens), is 79 NLL ahead of kachergis. `xsl_02` is 185
+  range of behaviour. Every declared parameter is used. Over all 21 theories,
+  now all scored cold grouped at the robust budget, parameter count still
+  tracks rank (−.94; −.89 among generated) and code length less so (−.57;
+  −.74): `xsl_01`, the shortest theory (4
+  parameters, 146 tokens), is 79 NLL ahead of kachergis (36 ahead of
+  uncfam_gamma, the best incumbent cold grouped). `xsl_02` is 185
   behind kachergis and level with fazly, so not every generated theory
   beats every incumbent. `xsl_01` is also the only theory that keeps a
   guessing rate above its floor (.019).
@@ -1023,8 +1045,12 @@ uv run python main_xsl_debate.py --a xsl_12 --b inc_fazly --gate nll_and_query -
 .venv/bin/python scripts/xsl/cv_checks.py run --out results/xsl/cv_checks_robust \
     --labels xsl_03 xsl_04 xsl_05 xsl_06 xsl_07 xsl_08 xsl_10 --splits grouped \
     --popsize 12 --maxiter 60 --restarts 2 --workers 12
+.venv/bin/python scripts/xsl/cv_checks.py run --out results/xsl/cv_checks_robust \
+    --labels kachergis inc_fazly inc_uncfam_gamma inc_bayesian_decay inc_uncfam_attention baseline \
+    --splits grouped --popsize 12 --maxiter 60 --restarts 2 --workers 6
 .venv/bin/python scripts/xsl/cv_checks.py report --out results/xsl/cv_checks_robust \
-    --labels xsl_14 xsl_13 xsl_12 xsl_11 xsl_10 xsl_09 xsl_08 xsl_07 xsl_06 xsl_05 xsl_04 xsl_03
+    --labels xsl_14 xsl_13 xsl_12 xsl_11 xsl_10 xsl_09 xsl_08 xsl_07 xsl_06 xsl_05 xsl_04 xsl_03 \
+    kachergis inc_uncfam_gamma inc_uncfam_attention inc_fazly inc_bayesian_decay baseline
 ```
 
 ```bash

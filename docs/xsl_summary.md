@@ -60,6 +60,11 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
      refitted later, `xsl_01` beats kachergis (by 79 held-out NLL) but
      `xsl_02`, a propose-but-verify detour, trails it by 185.
      `xsl_03`, which undid that detour, is 170 ahead of kachergis.
+   - **Cold grouped, the best incumbent is uncfam_gamma** (17,171.0), 43
+     ahead of kachergis, once every incumbent was scored at the same budget.
+     `xsl_01` still beats it, by 36; `xsl_03` by 127; `xsl_09`–`14` by
+     163–193. It matches the top cluster on held-out filtering and loses
+     on the single-condition experiments.
    - **Only three steps hold up held out.** Under cold grouped CV,
      kachergis 17,214 → `xsl_01` 17,135 → `xsl_03`–`08` 17,040–17,062 (tied)
      → `xsl_09`–`14` 16,978–17,008 (tied). Test-time competition

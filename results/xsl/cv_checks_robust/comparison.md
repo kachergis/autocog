@@ -46,6 +46,12 @@ Same 5 folds (`cv_folds(47, 5, seed=0)`), each fold fitted from scratch (popsize
 | xsl_05 | 10 | 16995.9 | pending | | 67819.5 | | | | |
 | xsl_04 | 9 | 16991.3 | pending | | 67772.5 | | | | |
 | xsl_03 | 7 | 17050.6 | pending | | 68031.5 | | | | |
+| kachergis | 5 | 17135.1 | pending | | 68388.3 | | | | |
+| inc_uncfam_gamma | 6 | 17177.2 | pending | | 68256.2 | | | | |
+| inc_uncfam_attention | 5 | 17170.3 | pending | | 68374.6 | | | | |
+| inc_fazly | 4 | 17153.6 | pending | | 68508.8 | | | | |
+| inc_bayesian_decay | 5 | 17657.3 | pending | | 70364.3 | | | | |
+| baseline | 2 | 19568.7 | pending | | 77683.0 | | | | |
 
 Gap to `xsl_14` in held-out NLL (positive: worse than `xsl_14`):
 
@@ -62,6 +68,12 @@ Gap to `xsl_14` in held-out NLL (positive: worse than `xsl_14`):
 | xsl_05 | +115.8 | pending |
 | xsl_04 | +111.1 | pending |
 | xsl_03 | +170.4 | pending |
+| kachergis | +255.0 | pending |
+| inc_uncfam_gamma | +297.0 | pending |
+| inc_uncfam_attention | +290.2 | pending |
+| inc_fazly | +273.5 | pending |
+| inc_bayesian_decay | +777.1 | pending |
+| baseline | +2688.6 | pending |
 
 ## 3. Grouped CV: experiment families kept whole
 
@@ -87,6 +99,12 @@ Folds from `cv_folds(47, 5, seed=0, groups=[experiment_family(c.label) ...])`, f
 | xsl_05 | 10 | pending | 17042.8 |  | 0.4900 | 4284.4, 4001.8, 2950.8, 2645.0, 3160.7 |
 | xsl_04 | 9 | pending | 17049.1 |  | 0.4788 | 4284.5, 4011.7, 2950.3, 2653.3, 3149.4 |
 | xsl_03 | 7 | pending | 17043.8 |  | 0.4842 | 4251.4, 3996.5, 2964.6, 2663.9, 3167.3 |
+| kachergis | 5 | pending | 17213.8 |  | 0.5749 | 4294.7, 4086.6, 3017.5, 2648.8, 3166.2 |
+| inc_uncfam_gamma | 6 | pending | 17171.0 |  | 0.6151 | 4222.1, 4113.1, 3018.8, 2653.0, 3164.0 |
+| inc_uncfam_attention | 5 | pending | 17233.1 |  | 0.5847 | 4298.4, 4103.3, 3018.1, 2648.2, 3165.1 |
+| inc_fazly | 4 | pending | 17419.7 |  | 0.5621 | 4570.7, 4037.1, 2985.1, 2666.6, 3160.3 |
+| inc_bayesian_decay | 5 | pending | 17739.3 |  | 0.7959 | 4841.0, 4126.2, 2948.9, 2652.7, 3170.6 |
+| baseline | 2 | pending | 24084.4 |  | 1.7197 | 10371.9, 4448.0, 3055.4, 2723.1, 3486.0 |
 
 Gap to `xsl_14` in held-out NLL:
 
@@ -103,12 +121,18 @@ Gap to `xsl_14` in held-out NLL:
 | xsl_05 | pending | +42.1 |
 | xsl_04 | pending | +48.5 |
 | xsl_03 | pending | +43.1 |
+| kachergis | pending | +213.1 |
+| inc_uncfam_gamma | pending | +170.4 |
+| inc_uncfam_attention | pending | +232.4 |
+| inc_fazly | pending | +419.0 |
+| inc_bayesian_decay | pending | +738.6 |
+| baseline | pending | +7083.7 |
 
 Held-out NLL under grouped folds, summed by family:
 
-| family | n conditions | xsl_14 | xsl_13 | xsl_12 | xsl_11 | xsl_10 | xsl_09 | xsl_08 | xsl_07 | xsl_06 | xsl_05 | xsl_04 | xsl_03 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| single-condition families | 24 | 8000.1 | 8000.2 | 8007.1 | 8007.2 | 8006.7 | 8007.4 | 8025.4 | 8038.9 | 8052.9 | 8055.4 | 8050.0 | 8102.9 |
-| filt | 12 | 4224.9 | 4222.1 | 4205.7 | 4210.0 | 4211.4 | 4211.4 | 4257.0 | 4249.1 | 4285.9 | 4284.4 | 4284.5 | 4251.4 |
-| freq369 | 6 | 3204.9 | 3202.3 | 3195.9 | 3221.1 | 3221.3 | 3213.5 | 3188.0 | 3188.7 | 3139.4 | 3131.9 | 3142.9 | 3119.4 |
-| temporal_contiguity | 5 | 1570.7 | 1569.3 | 1569.7 | 1569.6 | 1568.3 | 1570.2 | 1570.1 | 1570.5 | 1583.3 | 1571.0 | 1571.8 | 1570.0 |
+| family | n conditions | xsl_14 | xsl_13 | xsl_12 | xsl_11 | xsl_10 | xsl_09 | xsl_08 | xsl_07 | xsl_06 | xsl_05 | xsl_04 | xsl_03 | kachergis | inc_uncfam_gamma | inc_uncfam_attention | inc_fazly | inc_bayesian_decay | baseline |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| single-condition families | 24 | 8000.1 | 8000.2 | 8007.1 | 8007.2 | 8006.7 | 8007.4 | 8025.4 | 8038.9 | 8052.9 | 8055.4 | 8050.0 | 8102.9 | 8138.9 | 8156.5 | 8135.4 | 8114.2 | 8074.5 | 8543.9 |
+| filt | 12 | 4224.9 | 4222.1 | 4205.7 | 4210.0 | 4211.4 | 4211.4 | 4257.0 | 4249.1 | 4285.9 | 4284.4 | 4284.5 | 4251.4 | 4294.7 | 4222.1 | 4298.4 | 4570.7 | 4841.0 | 10371.9 |
+| freq369 | 6 | 3204.9 | 3202.3 | 3195.9 | 3221.1 | 3221.3 | 3213.5 | 3188.0 | 3188.7 | 3139.4 | 3131.9 | 3142.9 | 3119.4 | 3202.9 | 3214.2 | 3221.2 | 3148.2 | 3251.3 | 3521.0 |
+| temporal_contiguity | 5 | 1570.7 | 1569.3 | 1569.7 | 1569.6 | 1568.3 | 1570.2 | 1570.1 | 1570.5 | 1583.3 | 1571.0 | 1571.8 | 1570.0 | 1577.3 | 1578.2 | 1578.1 | 1586.6 | 1572.5 | 1647.6 |
