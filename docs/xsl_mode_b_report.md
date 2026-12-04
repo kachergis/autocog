@@ -135,7 +135,7 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | 12-03 | **Theory-comparison metrics**: complexity, prediction and code similarity, experiment discrimination and revision steps for all 19 theories. | `2576499c` |
 | 12-03 | `xsl_01`, `xsl_02` refit under random ability (cold grouped CV) and added to the comparison (21 theories). | `b4e5e040` |
 | 12-03 | Cold grouped CV of `xsl_03` at the robust-refit budget (17,043.8). | `8ea7be97` |
-| 12-03 | Cold grouped CV of `xsl_04`–`08` at the robust-refit budget: `xsl_03`–`08` tied at 17,040–17,062. | this commit |
+| 12-03 | Cold grouped CV of `xsl_04`–`08` at the robust-refit budget: `xsl_03`–`08` tied at 17,040–17,062. | `842d58c2` |
 
 | run | what | directory |
 |---|---|---|
