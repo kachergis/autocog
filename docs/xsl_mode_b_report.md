@@ -45,9 +45,10 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
   (`xsl_07`/`08`), and commitment with redistributed credit (`xsl_09`). It
   then adds exposure scaling (`xsl_12`) and the two debate revisions
   (`xsl_13`, `xsl_14`). From `xsl_09` on, all variants are within about 40
-  held-out NLL of each other. Cold grouped, only three steps show a held-out
-  gain: `xsl_01` (−79 on kachergis), `xsl_03` (−91 on `xsl_01`) and `xsl_09`
-  (−38 on `xsl_08`); `xsl_03`–`08` are tied, so test-time claim competition
+  held-out NLL of each other. Cold grouped, only three steps show a clear
+  held-out gain: `xsl_01` (−79 on kachergis), `xsl_03` (−91 on `xsl_01`) and
+  `xsl_09` (−38 on `xsl_08`), with exposure scaling (`xsl_12`, −29) borderline.
+  Refitting the identical `xsl_09`/`xsl_10` differs by 5. `xsl_03`–`08` are tied, so test-time claim competition
   and contiguity are not established improvements either.
 - **Theory-comparison metrics (2026-12-03) explain the tie.** Measured on
   their predictions, `xsl_09` and `xsl_11`–`14` differ by at most .018 in
@@ -136,6 +137,7 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | 12-03 | `xsl_01`, `xsl_02` refit under random ability (cold grouped CV) and added to the comparison (21 theories). | `b4e5e040` |
 | 12-03 | Cold grouped CV of `xsl_03` at the robust-refit budget (17,043.8). | `8ea7be97` |
 | 12-03 | Cold grouped CV of `xsl_04`–`08` at the robust-refit budget: `xsl_03`–`08` tied at 17,040–17,062. | `842d58c2` |
+| 12-03 | Cold grouped CV of `xsl_10`, the same theory as `xsl_09`: 17,007.8 vs 17,002.5, a direct measure of refit noise. | this commit |
 
 | run | what | directory |
 |---|---|---|
@@ -152,7 +154,7 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | designs 2 | the same for kachergis vs fazly | [`results/xsl/designs_kachergis_vs_inc_fazly/`](../results/xsl/designs_kachergis_vs_inc_fazly/) |
 | designs 3 | the same for `xsl_14` vs kachergis | [`results/xsl/designs_xsl_14_vs_kachergis/`](../results/xsl/designs_xsl_14_vs_kachergis/) |
 | scoring checks | wSSE recomputation; cold-start and grouped CV of four theories | [`results/xsl/cv_checks/`](../results/xsl/cv_checks/) |
-| scoring checks 2 | cold-start and grouped CV of `xsl_09`, `xsl_11`–`14` at the robust-refit budget; grouped only for `xsl_03`–`08` | [`results/xsl/cv_checks_robust/`](../results/xsl/cv_checks_robust/) |
+| scoring checks 2 | cold-start and grouped CV of `xsl_09`, `xsl_11`–`14` at the robust-refit budget; grouped only for `xsl_03`–`08` and `xsl_10` | [`results/xsl/cv_checks_robust/`](../results/xsl/cv_checks_robust/) |
 | corrected tilles | tilles refit with the corrected model, cold-grouped CV against the old port | [`results/xsl/tilles_corrected/`](../results/xsl/tilles_corrected/) |
 | early theories | `xsl_01`, `xsl_02` refit under random ability, cold-grouped CV | [`results/xsl/subject_xsl_01_02/`](../results/xsl/subject_xsl_01_02/) |
 | theory comparison | complexity, similarity, experiment discrimination and revision steps | [`results/xsl/compare_theories/`](../results/xsl/compare_theories/) |
@@ -688,9 +690,9 @@ condition or design weighted equally. Full tables:
   (−.86). Prior-predictive spread (60 uniform draws from the bounds) does
   not track rank (−.03): from `xsl_04` on it is .22–.28 for nearly every
   generated theory. The later theories fit better within about the same
-  range of behaviour. Every declared parameter is used. Over the 16 theories
-  with a cold grouped score, parameter count still tracks rank (−.92; −.87
-  among generated) and code length less so (−.43; −.70): `xsl_01`, the shortest theory (4
+  range of behaviour. Every declared parameter is used. Over the 17 theories
+  with a cold grouped score, parameter count still tracks rank (−.93; −.89
+  among generated) and code length less so (−.47; −.74): `xsl_01`, the shortest theory (4
   parameters, 146 tokens), is 79 NLL ahead of kachergis. `xsl_02` is 185
   behind kachergis and level with fazly, so not every generated theory
   beats every incumbent. `xsl_01` is also the only theory that keeps a
@@ -951,10 +953,10 @@ uv run python main_xsl_debate.py --a xsl_12 --b inc_fazly --gate nll_and_query -
 .venv/bin/python scripts/xsl/cv_checks.py run --out results/xsl/cv_checks_robust \
     --labels xsl_14 xsl_13 xsl_12 xsl_11 xsl_09 --popsize 12 --maxiter 60 --restarts 2 --workers 13
 .venv/bin/python scripts/xsl/cv_checks.py run --out results/xsl/cv_checks_robust \
-    --labels xsl_03 xsl_04 xsl_05 xsl_06 xsl_07 xsl_08 --splits grouped \
+    --labels xsl_03 xsl_04 xsl_05 xsl_06 xsl_07 xsl_08 xsl_10 --splits grouped \
     --popsize 12 --maxiter 60 --restarts 2 --workers 12
 .venv/bin/python scripts/xsl/cv_checks.py report --out results/xsl/cv_checks_robust \
-    --labels xsl_14 xsl_13 xsl_12 xsl_11 xsl_09 xsl_08 xsl_07 xsl_06 xsl_05 xsl_04 xsl_03
+    --labels xsl_14 xsl_13 xsl_12 xsl_11 xsl_10 xsl_09 xsl_08 xsl_07 xsl_06 xsl_05 xsl_04 xsl_03
 ```
 
 ```bash

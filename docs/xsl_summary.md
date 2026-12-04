@@ -64,7 +64,8 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
      kachergis 17,214 → `xsl_01` 17,135 → `xsl_03`–`08` 17,040–17,062 (tied)
      → `xsl_09`–`14` 16,978–17,008 (tied). Test-time competition
      (`xsl_04`), which looked like a 59-point gain on warm folds, gains
-     nothing.
+     nothing. Exposure scaling (`xsl_12`, −29) is borderline. Refitting the
+     same theory twice (`xsl_09` and `xsl_10`) gives scores 5 apart.
    - **This lead survived three scoring checks**: cold-started folds, folds
      that hold out whole experiments, and a bootstrap over conditions (95%
      interval −381 to −139 against kachergis). `xsl_14` stays at least 205

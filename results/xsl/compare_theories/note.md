@@ -35,9 +35,9 @@ Files: `theories.csv`, `pairwise.csv`, `distances_*.csv`, `experiments.csv`, `re
 
 - **Rank follows size.** Held-out NLL improves with declared free parameters (Spearman
   −.80 among generated theories, −.92 over all) and with code length (−.86 among generated
-  theories). Over the 16 theories with a cold grouped score (all generated theories but
-  `xsl_10`, plus kachergis, fazly and tilles), the parameter correlation holds (−.87 among
-  generated, −.92 over all) and code length matters less (−.70, −.43): `xsl_01`, the shortest
+  theories). Over the 17 theories with a cold grouped score (every generated theory plus kachergis,
+  fazly and tilles), the parameter correlation holds (−.89 among generated, −.93 over all) and
+  code length matters less (−.74, −.47): `xsl_01`, the shortest
   theory, beats kachergis.
 - **Flexibility does not follow rank** (−.03 among generated theories). Prior-predictive SD
   is about .22–.28 for nearly every generated theory from `xsl_04` on, against .08 for fazly
@@ -71,7 +71,8 @@ Files: `theories.csv`, `pairwise.csv`, `distances_*.csv`, `experiments.csv`, `re
 
   This matches the CV result that they cannot be ranked against each other.
 - **Near-duplicates:**
-  - `xsl_10` is `xsl_09` (RMS .0001; they also share their code);
+  - `xsl_10` is `xsl_09` (RMS .0001; they also share their code). Their cold grouped scores,
+    17,007.8 and 17,002.5, measure refit noise directly: 5 NLL in total, at most 9 on one fold;
   - kachergis and uncfam_attention are .005 apart.
 - **`xsl_02` was a detour.** It is a propose-but-verify theory (tentative hypotheses that are
   confirmed and consolidated), not a refinement of `xsl_01`'s associative learner. Its nearest
@@ -139,13 +140,14 @@ revision target.
 | 04 → 07 | .039 | .16 | +.0034 | .09 | +74 | −2 |
 | 07 → 08 | .039 | .10 | −.0033 | −.08 | −4 | −7 |
 | 08 → 09 | .044 | .34 | +.0137 | .31 | −140 | −38 |
-| 09 → 10 | .0001 | .04 | .0000 | | +0 | |
-| 10 → 11 | .013 | .11 | +.0008 | .06 | −8 | |
-| 10 → 12 | .016 | .11 | −.0000 | −.00 | −17 | |
+| 09 → 10 | .0001 | .04 | .0000 | | +0 | +5 |
+| 10 → 11 | .013 | .11 | +.0008 | .06 | −8 | +0 |
+| 10 → 12 | .016 | .11 | −.0000 | −.00 | −17 | −29 |
 | 12 → 13 (debate) | .012 | .19 | +.0010 | .08 | −19 | +15 |
 | 13 → 14 (debate) | .007 | .22 | +.0013 | .18 | −6 | +7 |
 
-- **Cold grouped, the held-out gains come in three steps, not in every revision.**
+- **Cold grouped, the held-out gains come in three steps (and perhaps a fourth), not in every
+  revision.**
 
   | | cold grouped held-out NLL |
   |---|---|
@@ -155,8 +157,9 @@ revision target.
   | `xsl_09`, `xsl_11`–`14` | 16,978–17,008 |
 
   `xsl_01` (−79 on kachergis), `xsl_03` (−91 on `xsl_01`) and `xsl_09` (−38 on `xsl_08`) account
-  for all of it. Every other step moved held-out NLL by less than 20, the size of fold-level
-  optimiser noise. In particular `xsl_04` (test-time claim competition), which gained 59 on the
+  for most of it. Exposure scaling (`xsl_12`, −29 on `xsl_10`, −24 on `xsl_09`) is the only other
+  step beyond 20 NLL; it is borderline. Every other step moved held-out NLL by less than 20.
+  Refitting the identical theory (`xsl_09` vs `xsl_10`) differs by 5. In particular `xsl_04` (test-time claim competition), which gained 59 on the
   stored warm-random folds and moved closest to people's condition means, gained nothing (+5):
   `xsl_03`–`08` are tied. The stored scores had ranked `xsl_04`–`06` about 60 ahead of
   `xsl_03`, `07` and `08`; cold grouped, all six are within 21. `xsl_04`–`06` lose about 35 on
@@ -192,8 +195,7 @@ revision target.
 ## Caveats
 
 - `xsl_01` and `xsl_02` have only cold grouped held-out scores (no stored warm-random ones),
-  and `xsl_10` has no cold grouped score (it is `xsl_09`), so one of the two Δ held-out NLL
-  columns is missing for those steps.
+  so the warm Δ held-out NLL is missing for the steps around them.
 - Generated theories' cold grouped folds used the robust budget (popsize 12, maxiter 60, 2
   restarts); kachergis's and fazly's used 10 / 40 / 2. Differences under about 20 NLL are within
   fold-level optimiser noise, and there is one fold split.
