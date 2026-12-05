@@ -154,7 +154,7 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | 12-03 | Cold grouped CV of `xsl_10`, the same theory as `xsl_09`: 17,007.8 vs 17,002.5, a direct measure of refit noise. | `08295b3a` |
 | 12-04 | **Lesion study of `xsl_09`**: 12 variants with parameters pinned, cold grouped CV. 11 parameters do as well as 15; the commitment boost carries the theory. | `5c449a1d` |
 | 12-04 | Cold grouped CV of the six other incumbents at the robust budget: uncfam_gamma (17,171.0) is the best incumbent, 43 ahead of kachergis; `xsl_01` beats it by 36. | `fc1510e7` |
-| 12-04 | Lesion replicate on fold seed 1, optimiser seed 1000: the reduced theories stay 22–32 ahead of `xsl_09` and `xsl_12`. | (this commit) |
+| 12-04 | Lesion replicate on fold seed 1, optimiser seed 1000: the reduced theories stay 22–32 ahead of `xsl_09` and `xsl_12`. | `00832057` |
 
 | run | what | directory |
 |---|---|---|
