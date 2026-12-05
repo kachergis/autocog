@@ -84,7 +84,11 @@ lean (16,965.5) score better than any generated theory so far (`xsl_12`
   on these folds, and lean and lean − exclusion were the best of 12 variants
   scored on them. Their gains over `xsl_09` (37–42) are not unbiased
   estimates. What holds up is that removing these parameters does not hurt.
-  Confirming a gain needs another fold seed or the sealed holdouts.
+  A replicate on fold seed 1 with a new optimiser seed
+  ([`../lesion_xsl_09_seed1`](../lesion_xsl_09_seed1/note.md)) keeps the order (lean − exclusion <
+  lean < `xsl_09` ≈ `xsl_12`) with smaller gains (22–32 over `xsl_09`), from the same source
+  (freq369 better, filtering worse). It cannot test the freq369 gain independently: the fold
+  algorithm holds that family out with nearly the same training set on every seed.
 - One fold seed and one budget. Differences under about 10 are noise.
 - `lam` was pinned at 6 in every variant except the two "`lam` free" controls.
   That makes the no-commitment lesion 92 too costly, as the control shows.

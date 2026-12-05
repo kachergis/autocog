@@ -101,7 +101,9 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
      account is interference-limited learning (`xsl_01`/`03`) plus
      contiguity, a commitment boost and one competition mechanism, with
      10–11 parameters. The boost's size and threshold still trade off at
-     their bounds.
+     their bounds. On a second fold and optimiser seed the reduced theory
+     stays ahead of `xsl_09` and `xsl_12`, by 22–32 rather than 37–42;
+     only new data could test its freq369 gain independently.
 2. **Individual differences, not guessing.**
    - Once each person's ability is modelled (SD 1.4–1.6 logits), every
      theory drives the guessing rate to zero.
@@ -200,8 +202,8 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
    many rounds.
 5. **Housekeeping.**
    - Reparameterise the commitment-gated family along the lesion study's
-     lines (drop `xi`, `lam`, `Mmax`, `p`), and check the reduced theory on
-     a second fold seed.
+     lines (drop `xi`, `lam`, `Mmax`, `p`); it held its lead on a second
+     fold seed.
    - Fix the guessing rate at 0.
    - Robustly refit the incumbents that only have standard fits.
 6. **Later: mode A** (sequential unsealing of the corpus), for a

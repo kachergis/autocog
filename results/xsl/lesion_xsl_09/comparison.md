@@ -1,6 +1,6 @@
 # Lesion study of `xsl_09`
 
-Written by `scripts/xsl/lesion.py`. Cold-started fits on the 5 experiment-grouped folds, popsize 12, maxiter 60, 2 restarts, the budget of `../cv_checks_robust`, from which `xsl_09`, `xsl_10` (the same theory refit: a direct measure of refit noise), `xsl_08` (its parent, without commitment) and `xsl_03` are taken. k counts every fitted parameter, including lapse and ability_sd.
+Written by `scripts/xsl/lesion.py`. Cold-started fits on the 5 experiment-grouped folds, popsize 12, maxiter 60, 2 restarts, the budget of `../cv_checks_robust`. Fold seed 0 (`cv_folds(47, 5, seed=0, groups=...)`), optimiser seed 0. References are taken from `../cv_checks_robust`: `xsl_09`, `xsl_10` (the same theory refit: a direct measure of refit noise), `xsl_08` (its parent, without commitment) and `xsl_03`. k counts every fitted parameter, including lapse and ability_sd.
 
 | variant | what | k | held-out NLL | vs xsl_09 | vs lean | vs xsl_03 | per fold (0-4) |
 |---|---|---|---|---|---|---|---|

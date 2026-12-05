@@ -36,6 +36,20 @@ there for comparison.
 
     .venv/bin/python scripts/xsl/lesion.py run --workers 12
     .venv/bin/python scripts/xsl/lesion.py report
+
+A replicate on other folds and optimiser seeds refits the reference theories
+itself (`--fit_refs`), since `cv_checks_robust` only has seed 0:
+
+    .venv/bin/python scripts/xsl/lesion.py run --out results/xsl/lesion_xsl_09_seed1 \
+        --seed 1 --fit_seed 1000 --variants lean lean-excl \
+        --fit_refs xsl_09 xsl_12 xsl_03 inc_uncfam_gamma --workers 12
+    .venv/bin/python scripts/xsl/lesion.py report --out results/xsl/lesion_xsl_09_seed1 \
+        --seed 1 --fit_seed 1000 --refs xsl_09 xsl_12 xsl_03 inc_uncfam_gamma
+
+Grouped folds are filled largest family first, so on every fold seed the
+filtering family is fold 0, freq369 is in fold 1 and temporal contiguity in
+fold 2; the seed only moves the single-condition experiments. Changing the
+optimiser seed as well makes those family folds refit replicates.
 """
 
 from __future__ import annotations
@@ -107,10 +121,13 @@ def run(args: argparse.Namespace) -> None:
     theories = variants()
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "variants.json").write_text(json.dumps(theories, indent=2))
+    src = {e["label"]: e["theory"] for e in json.loads(SOURCE.read_text())}
+    theories.update({label: src[label] for label in args.fit_refs})  # unpinned, as on the leaderboard
     jobs_dir = args.out / "jobs"
     jobs_dir.mkdir(exist_ok=True)
-    budget = FitBudget(popsize=args.popsize, maxiter=args.maxiter, restarts=args.restarts, objective=OBJECTIVE)
-    names = sorted(args.variants, key=lambda n: -len(XSLTheory(**theories[n]).free_parameters))
+    budget = FitBudget(popsize=args.popsize, maxiter=args.maxiter, restarts=args.restarts, objective=OBJECTIVE,
+                       seed=args.fit_seed)
+    names = sorted([*args.variants, *args.fit_refs], key=lambda n: -len(XSLTheory(**theories[n]).free_parameters))
     todo = [(n, f) for n in names for f in range(args.cv_folds)
             if not (jobs_dir / f"{n}_{SPLIT}_{f}.json").exists()]
     print(f"{len(todo)} jobs to run on {args.workers} processes", flush=True)
@@ -133,13 +150,17 @@ def _fmt(x: float) -> str:
 def report(args: argparse.Namespace) -> None:
     conditions = load_corpus()
     theories = variants()
-    ref = json.loads(REFERENCE.read_text())
-    rows: dict[str, dict[str, Any]] = {}
-    for label in REFS:
-        rows[label] = {**ref[label][SPLIT], "what": "reference (cv_checks_robust)",
-                       "k": None, "theory": None}
+    ref = json.loads(REFERENCE.read_text()) if (args.seed, args.fit_seed) == (0, 0) else {}
     src = {e["label"]: e["theory"] for e in json.loads(SOURCE.read_text())}
-    for label in REFS:
+    rows: dict[str, dict[str, Any]] = {}
+    for label in args.refs:
+        jobs = load_jobs(args.out, label, SPLIT, args.cv_folds)
+        if jobs is not None:
+            rows[label] = {**assemble(jobs, conditions), "what": "reference, refit here"}
+        elif label in ref:
+            rows[label] = {**ref[label][SPLIT], "what": "reference (cv_checks_robust)"}
+        else:
+            raise FileNotFoundError(f"no {SPLIT} folds for reference {label} at seed {args.seed}/{args.fit_seed}")
         rows[label]["theory"] = src[label]
     for name, (pins, what) in VARIANTS.items():
         jobs = load_jobs(args.out, name, SPLIT, args.cv_folds)
@@ -152,11 +173,15 @@ def report(args: argparse.Namespace) -> None:
 
     full, lean = rows[PARENT]["heldout_nll"], rows.get("lean", {}).get("heldout_nll", np.nan)
     base = rows["xsl_03"]["heldout_nll"]
+    seeds = (f"Fold seed {args.seed} (`cv_folds(47, 5, seed={args.seed}, groups=...)`), optimiser seed "
+             f"{args.fit_seed}. ")
+    refs = ("References are refit here on the same folds. " if (args.seed, args.fit_seed) != (0, 0) else
+            "References are taken from `../cv_checks_robust`: `xsl_09`, `xsl_10` (the same theory refit: a "
+            "direct measure of refit noise), `xsl_08` (its parent, without commitment) and `xsl_03`. ")
     L = ["# Lesion study of `xsl_09`\n",
          "Written by `scripts/xsl/lesion.py`. Cold-started fits on the 5 experiment-grouped folds, popsize 12, "
-         "maxiter 60, 2 restarts, the budget of `../cv_checks_robust`, from which `xsl_09`, `xsl_10` (the same "
-         "theory refit: a direct measure of refit noise), `xsl_08` (its parent, without commitment) and `xsl_03` are taken. k counts every fitted "
-         "parameter, including lapse and ability_sd.\n",
+         "maxiter 60, 2 restarts, the budget of `../cv_checks_robust`. " + seeds + refs + "k counts every "
+         "fitted parameter, including lapse and ability_sd.\n",
          "| variant | what | k | held-out NLL | vs xsl_09 | vs lean | vs xsl_03 | per fold (0-4) |",
          "|---|---|---|---|---|---|---|---|"]
     for label, r in rows.items():
@@ -200,6 +225,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--restarts", type=int, default=2)
     p.add_argument("--cv_folds", type=int, default=5)
     p.add_argument("--seed", type=int, default=0, help="fold seed")
+    p.add_argument("--fit_seed", type=int, default=0, help="differential-evolution seed (restarts add 1, 2, ...)")
+    p.add_argument("--fit_refs", nargs="*", default=[], help="(run) leaderboard theories to refit unpinned")
+    p.add_argument("--refs", nargs="+", default=list(REFS), help="(report) reference rows; must include "
+                   f"{PARENT} and xsl_03")
     p.add_argument("--workers", type=int, default=12)
     args = p.parse_args(argv)
     (run if args.command == "run" else report)(args)

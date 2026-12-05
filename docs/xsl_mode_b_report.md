@@ -71,7 +71,9 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
   idea `xsl_09` is named for, adds nothing once the boost is there. The
   theory needs one form of competition between words for objects, either
   claim exclusion or test-time competition, but not both. Bound-hitting
-  parameters remain (`kc`, `th`). See *Lesion study of `xsl_09`*.
+  parameters remain (`kc`, `th`). A replicate on a second fold and optimiser
+  seed keeps the order with smaller gains (22–32 over `xsl_09`, 22–33 over
+  `xsl_12`). See *Lesion study of `xsl_09`*.
 - **Individual differences, not guessing.** Once each person's ability is
   modelled (spread 1.4–1.6 logits), every theory puts the guessing rate at
   its floor, in every cross-validation fold. The high guessing rates fitted
@@ -152,6 +154,7 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | 12-03 | Cold grouped CV of `xsl_10`, the same theory as `xsl_09`: 17,007.8 vs 17,002.5, a direct measure of refit noise. | `08295b3a` |
 | 12-04 | **Lesion study of `xsl_09`**: 12 variants with parameters pinned, cold grouped CV. 11 parameters do as well as 15; the commitment boost carries the theory. | `5c449a1d` |
 | 12-04 | Cold grouped CV of the six other incumbents at the robust budget: uncfam_gamma (17,171.0) is the best incumbent, 43 ahead of kachergis; `xsl_01` beats it by 36. | `fc1510e7` |
+| 12-04 | Lesion replicate on fold seed 1, optimiser seed 1000: the reduced theories stay 22–32 ahead of `xsl_09` and `xsl_12`. | (this commit) |
 
 | run | what | directory |
 |---|---|---|
@@ -173,6 +176,7 @@ Design: [`xsl_offline_proposal.md`](xsl_offline_proposal.md). Branch
 | early theories | `xsl_01`, `xsl_02` refit under random ability, cold-grouped CV | [`results/xsl/subject_xsl_01_02/`](../results/xsl/subject_xsl_01_02/) |
 | theory comparison | complexity, similarity, experiment discrimination and revision steps | [`results/xsl/compare_theories/`](../results/xsl/compare_theories/) |
 | lesion | `xsl_09` with parameters pinned to remove mechanisms, cold-grouped CV | [`results/xsl/lesion_xsl_09/`](../results/xsl/lesion_xsl_09/) |
+| lesion replicate | the reduced theories and four references on fold seed 1, optimiser seed 1000 | [`results/xsl/lesion_xsl_09_seed1/`](../results/xsl/lesion_xsl_09_seed1/) |
 
 ## Setup
 
@@ -816,6 +820,17 @@ popsize 12, maxiter 60, 2 restarts. Refit noise there is about 5 in total
   margins over `xsl_09` are optimistic. The no-commitment lesion was also run
   with `lam` pinned at 6. That cost 150, not 58: the pin is justified only
   while commitment is on.
+- **Second seed.** Lean and lean − exclusion, with `xsl_09`, `xsl_12`,
+  `xsl_03` and uncfam_gamma, refit on fold seed 1 with optimiser seed 1000
+  ([`results/xsl/lesion_xsl_09_seed1/note.md`](../results/xsl/lesion_xsl_09_seed1/note.md)):
+  16,954.9 and 16,965.4, against 16,987.1 (`xsl_09`), 16,987.5 (`xsl_12`),
+  17,036.4 (`xsl_03`) and 17,168.8 (uncfam_gamma). The order holds and the
+  gain over `xsl_09` shrinks to 22–32, again from freq369 (−59) against
+  filtering (+39). `xsl_09` and `xsl_12` moved 15 and 9 between seeds, the
+  reduced theories 0.1 and 5. This is a refit replicate more than a new
+  split: grouped folds are filled largest family first, so filtering,
+  freq369 and temporal contiguity keep their folds on every seed and only
+  13 single-condition experiments moved.
 
 ## Caveats
 
@@ -907,10 +922,11 @@ the run resumed from its saved state.
      both theories are wrong.
 3. **Reparameterise the commitment-gated family.** The lesion study
    (`xsl_09`) shows it can lose `xi`, `lam`, `Mmax` and `p`, and keep one of
-   claim exclusion or test-time competition. Still open: which of `Mmax` and
+   claim exclusion or test-time competition; the reduced theory keeps its
+   lead on a second fold and optimiser seed. Still open: which of `Mmax` and
    `p` causes the freq369 extrapolation failure, the `kc`/`th` trade-off (and
-   the hard-coded `steep`), and whether the reduced theory's gain survives a
-   second fold seed. Also fix `lapse` at 0 under random ability: one fewer
+   the hard-coded `steep`), and an independent test of the freq369 gain
+   (new data: no fold seed changes that family's training set). Also fix `lapse` at 0 under random ability: one fewer
    parameter for every theory.
 4. **Robustly refit** the theories that only have standard fits (‡).
 5. **Evaluate once on the sealed holdouts**, reporting adults and children
@@ -1065,6 +1081,12 @@ uv run python main_xsl_debate.py --a xsl_12 --b inc_fazly --gate nll_and_query -
 # lesion study of xsl_09: variants with parameters pinned, cold-grouped CV (resumable)
 .venv/bin/python scripts/xsl/lesion.py run --workers 12
 .venv/bin/python scripts/xsl/lesion.py report
+# replicate on fold seed 1 / optimiser seed 1000, references refit alongside
+.venv/bin/python scripts/xsl/lesion.py run --out results/xsl/lesion_xsl_09_seed1 \
+    --seed 1 --fit_seed 1000 --variants lean lean-excl \
+    --fit_refs xsl_09 xsl_12 xsl_03 inc_uncfam_gamma --workers 12
+.venv/bin/python scripts/xsl/lesion.py report --out results/xsl/lesion_xsl_09_seed1 \
+    --seed 1 --fit_seed 1000 --refs xsl_09 xsl_12 xsl_03 inc_uncfam_gamma
 ```
 
 ```bash
