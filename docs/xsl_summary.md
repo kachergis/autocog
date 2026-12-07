@@ -1,6 +1,6 @@
 # Offline AutoCog for cross-situational word learning: summary
 
-*2026-10-20; revised 2026-11-16 and 2026-11-19 after scoring checks, 2026-12-03 with theory-comparison metrics, and 2026-12-04 with a lesion study of `xsl_09`. Full report: [`xsl_mode_b_report.md`](xsl_mode_b_report.md); design:
+*2026-10-20; revised 2026-11-16 and 2026-11-19 after scoring checks, 2026-12-03 with theory-comparison metrics, and 2026-12-04 with a lesion study of `xsl_09`; 2026-12-07 headline numbers moved to the cold grouped score. Summary figure: [`figures/xsl_summary_figure.png`](figures/xsl_summary_figure.png); paper outline: [`xsl_paper_outline.md`](xsl_paper_outline.md). Full report: [`xsl_mode_b_report.md`](xsl_mode_b_report.md); design:
 [`xsl_offline_proposal.md`](xsl_offline_proposal.md); branch `xsl-offline-phase0`.*
 
 ## What was done
@@ -50,11 +50,14 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
 ## Overall results
 
 1. **Generated theories out-predict every incumbent.**
-   - The leaderboard's first theory, `xsl_14` (17 parameters), reaches
-     held-out NLL 16,880.2, against 17,135.1 for kachergis and 17,153.6 for
-     fazly.
-   - It also has the lowest held-out weighted SSE (.363; fazly .505,
-     kachergis .564).
+   - Scored the strict way (cold-started fits, whole experiments held
+     out), the generated top cluster `xsl_09`–`14` reaches held-out NLL
+     16,978–17,008. The best incumbent, uncfam_gamma, reaches 17,171;
+     kachergis 17,214 and fazly 17,420. (On the original leaderboard, with
+     warm-started random folds, `xsl_14` led with 16,880.2 against 17,135.1
+     for kachergis; those numbers are optimistic.)
+   - Held-out weighted SSE on the same score: `xsl_14` .417, against .562
+     (fazly), .575 (kachergis) and .615 (uncfam_gamma).
    - All 12 generated theories refitted first under the final objective
      (`xsl_03`–`14`) rank above all six incumbents. Of the first two,
      refitted later, `xsl_01` beats kachergis (by 79 held-out NLL) but
@@ -73,8 +76,9 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
      same theory twice (`xsl_09` and `xsl_10`) gives scores 5 apart.
    - **This lead survived three scoring checks**: cold-started folds, folds
      that hold out whole experiments, and a bootstrap over conditions (95%
-     interval −381 to −139 against kachergis). `xsl_14` stays at least 205
-     NLL ahead of both incumbents.
+     interval −381 to −139 against kachergis). In every variant `xsl_14`
+     stays at least 205 NLL ahead of kachergis and fazly, and 170 ahead of
+     the best incumbent, uncfam_gamma.
    - **The order at the top did not survive.** Refitted from cold starts at
      a larger budget, `xsl_09`–`14` fall within 25–30 NLL of each other, and
      the leader changes with the split (`xsl_13` on random folds, `xsl_12`
@@ -96,8 +100,9 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
      most of its association, that pair is strengthened further on each
      exposure (removing it costs 75). Claim exclusion with redistributed
      credit, the idea `xsl_09` is named for, adds nothing once the boost is
-     there. One form of competition between words for objects is needed,
-     either exclusion or test-time competition. So the best-supported
+     there: removing it from the reduced theory improves the score slightly
+     (by 5 and 10 on the two seeds). One form of competition between words
+     for objects is needed, either exclusion or test-time competition. So the best-supported
      account is interference-limited learning (`xsl_01`/`03`) plus
      contiguity, a commitment boost and one competition mechanism, with
      10–11 parameters. The boost's size and threshold still trade off at
@@ -174,9 +179,7 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
    has to be re-scored that way (the next run does it first). Add several
    fold seeds and intervals on NLL differences: on one split, fold-level
    optimiser noise (about 20 NLL) is as large as the gaps in the top
-   cluster. (Done: the tilles port now follows the corrected XSLmodels
-   `tilles()`. It gains 25 held-out NLL and is still the weakest scored
-   incumbent; no other ported model or the corpus changed.)
+   cluster.
 1. **Run the three strongest designs on people.**
    - Export the trial-order, mutual-exclusivity and retroactive-reappearance
      designs to a jsPsych timeline.
@@ -205,6 +208,9 @@ LLM cost was about $8.4 in logged tokens. Everything else ran locally.
      lines (drop `xi`, `lam`, `Mmax`, `p`); it held its lead on a second
      fold seed.
    - Fix the guessing rate at 0.
-   - Robustly refit the incumbents that only have standard fits.
+   - (Done since the last revision: every incumbent now has a cold grouped
+     score at the robust budget, and the tilles port follows the corrected
+     XSLmodels `tilles()`, gaining 25 held-out NLL; it is still the weakest
+     scored incumbent apart from Bayesian_decay.)
 6. **Later: mode A** (sequential unsealing of the corpus), for a
    data-efficiency comparison with the bakeoff.
