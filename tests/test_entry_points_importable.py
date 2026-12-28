@@ -96,6 +96,7 @@ def _entry_points() -> list[str]:
         + sorted(ROOT.glob("agents.py"))
         + sorted((ROOT / "scripts").glob("*.py"))
         + sorted((ROOT / "scripts" / "preregistration").glob("*.py"))
+        + sorted((ROOT / "scripts" / "eleusis").glob("*.py"))
     )
     return [str(p.relative_to(ROOT)) for p in paths]
 
