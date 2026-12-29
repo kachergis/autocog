@@ -91,11 +91,28 @@ def test_size_control():
     assert d1.loc["a", "spread_lo"] <= d1.loc["a", "spread"] <= d1.loc["a", "spread_hi"]
 
 
-def test_team_numbers_sorted():
+def _model_files(root, sources):
+    for team, text in sources.items():
+        (root / team / "model").mkdir(parents=True)
+        (root / team / "model" / "final_model.py").write_text(text)
+    return root
+
+
+def test_team_numbers_follow_model_file_hash(tmp_path):
+    """SHA-256 of "abc" is ba78.., of "a" ca97.., of "" e3b0..: the reverse
+    of the id order here, so the ids cannot be setting the numbers."""
     from scripts.plot_team_similarity import team_labels
 
-    assert team_labels(["AutoCog", "c2", "Aa", "b1"]) == {
-        "AutoCog": "AutoCog", "Aa": "Team 1", "b1": "Team 2", "c2": "Team 3"}
+    pkg = _model_files(tmp_path, {"Aa": "", "b1": "a", "c2": "abc"})
+    assert team_labels(["AutoCog", "b1", "Aa", "c2", "b1"], pkg) == {
+        "AutoCog": "AutoCog", "c2": "Team 1", "b1": "Team 2", "Aa": "Team 3"}
+
+
+def test_team_numbers_need_every_model_file(tmp_path):
+    from scripts.plot_team_similarity import team_labels
+
+    with pytest.raises(FileNotFoundError):
+        team_labels(["AutoCog", "Aa", "b1"], _model_files(tmp_path, {"Aa": ""}))
 
 
 def _analysis(out):
@@ -122,11 +139,13 @@ def test_main_writes_figure_and_anonymous_table(tmp_path):
     from scripts.plot_team_similarity import main
 
     a = _analysis(tmp_path / "analysis")
-    assert main(["--analysis", str(a), "--out", str(tmp_path / "fig"), "--n-rep", "5"]) == 0
+    pkg = _model_files(tmp_path / "pkg", {"T1": "a", "T2": "abc"})       # T2 is Team 1
+    assert main(["--analysis", str(a), "--package", str(pkg), "--out", str(tmp_path / "fig"),
+                 "--n-rep", "5"]) == 0
     for s in (".pdf", ".png", ".svg"):
         assert (tmp_path / "fig" / f"FigureModelSimilarity{s}").stat().st_size > 1000
     t = pd.read_csv(tmp_path / "fig" / "team_similarity_exploration.csv")
-    assert t.team.tolist() == ["AutoCog", "Team 1", "Team 2"]
+    assert t.set_index("team").n_experiments.to_dict() == {"AutoCog": 3, "Team 1": 5, "Team 2": 4}
     svg = (tmp_path / "fig" / "FigureModelSimilarity.svg").read_text()
     assert "T1" not in svg and "Team 1" in svg
 
