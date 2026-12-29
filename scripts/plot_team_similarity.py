@@ -1,10 +1,11 @@
 """Paper figure: how similar AutoCog's models and experiments are to those
 of the five research teams.
 
-    .venv/bin/python scripts/plot_team_similarity.py --analysis ANALYSIS --out OUT
+    .venv/bin/python scripts/plot_team_similarity.py --analysis ANALYSIS \\
+        --package PKG --out OUT
 
-ANALYSIS is an output folder of compare_teams.py, run on the package from
-correct_teams_package.py. Nothing is refitted here.
+PKG is the package from correct_teams_package.py and ANALYSIS an output
+folder of compare_teams.py run on it. Nothing is refitted here.
 
 A  Models placed by the RMS difference between their predicted choice
    proportions on every experiment, at the pooled maximum-likelihood fit.
@@ -19,10 +20,11 @@ C  Spread of each team's experiments in the space of B, and mean distance
 
 Writes FigureModelSimilarity.{pdf,png,svg} (178 mm wide, palette of
 figure_style.py and Figure 6) and team_similarity_exploration.csv. Teams
-are numbered as in Figure 6 (sorted source ids) and never named.
+are numbered as in Figure 6, by the SHA-256 hash of their model files, and
+never named.
 
 Two SI figures are optional:
---design DIR --package PKG   FigureSNeutral: the space of design_space.py,
+--design DIR                 FigureSNeutral: the space of design_space.py,
     which compares experiments by the trials they show and uses no model.
 --runs-analysis DIR          FigureSLLMs: models and experiments from the
     recovery runs of five LLMs (compare_teams.py --runs), in the spaces
@@ -31,6 +33,7 @@ Two SI figures are optional:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import itertools
 import sys
 from pathlib import Path
@@ -70,9 +73,11 @@ LABEL_AT = {              # A: label offset in points, alignment, leader line
 # ---------------------------------------------------------------------------
 
 
-def team_labels(teams) -> dict[str, str]:
-    """AutoCog, then Team 1.. in the order of the sorted source ids."""
-    rest = sorted(set(teams) - {AUTOCOG})
+def team_labels(teams, package: Path) -> dict[str, str]:
+    """AutoCog, then Team 1.. in the order of the SHA-256 hash of each
+    team's model/final_model.py, as in Figure 6."""
+    rest = sorted(set(teams) - {AUTOCOG}, key=lambda t: hashlib.sha256(
+        (Path(package) / t / "model" / "final_model.py").read_bytes()).hexdigest())
     return {AUTOCOG: AUTOCOG, **{t: f"Team {i}" for i, t in enumerate(rest, 1)}}
 
 
@@ -468,16 +473,14 @@ def main(argv: list[str] | None = None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--analysis", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--package", type=Path, required=True, help="corrected teams package")
     ap.add_argument("--design", type=Path, help="design_space.py output folder")
-    ap.add_argument("--package", type=Path, help="corrected teams package (with --design)")
     ap.add_argument("--runs-analysis", type=Path, help="compare_teams.py --runs output folder")
     ap.add_argument("--n-rep", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args(argv)
     a = load_analysis(args.analysis)
-    labels = team_labels(a["teams"])
-    if args.design and not args.package:
-        ap.error("--design needs --package")
+    labels = team_labels(a["teams"], args.package)
 
     def control(features: list[np.ndarray], name: str) -> pd.DataFrame:
         t = size_control(features, a["teams"], n_rep=args.n_rep, seed=args.seed)
