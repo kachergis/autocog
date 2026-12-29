@@ -1,0 +1,35 @@
+[
+  {
+    "label": "xsl_01",
+    "k": 6,
+    "nll_before": 3412.723475819613,
+    "nll_after": 17084.82039806067,
+    "cv_before": 3652.587291532598,
+    "cv_after": 17134.829031238918,
+    "cv_wsse_after": 0.560398714732928,
+    "lapse_after": 0.01925573749708111,
+    "at_bound_after": [
+      "g",
+      "ch_dec"
+    ],
+    "bounds_override": {},
+    "theory_from": null,
+    "minutes": 2.3535475354176016
+  },
+  {
+    "label": "xsl_02",
+    "k": 7,
+    "nll_before": 3404.1542336602856,
+    "nll_after": 17249.839349295973,
+    "cv_before": 3652.4139113976307,
+    "cv_after": 17398.39748316691,
+    "cv_wsse_after": 0.5759414892363948,
+    "lapse_after": 0.001,
+    "at_bound_after": [
+      "lapse"
+    ],
+    "bounds_override": {},
+    "theory_from": null,
+    "minutes": 4.413569099999344
+  }
+]

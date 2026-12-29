@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Word learning study</title>
+  <script src="https://unpkg.com/jspsych@7.3.4"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-html-keyboard-response@1.1.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-html-button-response@1.2.0"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-instructions@1.1.4"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-preload@1.1.3"></script>
+  <link rel="stylesheet" href="https://unpkg.com/jspsych@7.3.4/css/jspsych.css">
+  <style>
+    body { background: #ffffff; color: #191919; }
+    .xsl-row { display: flex; gap: 32px; justify-content: center; align-items: center; min-height: 200px; }
+    .xsl-word { font-size: 28px; min-height: 36px; margin: 16px 0; }
+    .xsl-prompt { font-size: 20px; }
+    .xsl-choice { padding: 6px; margin: 6px; background: #ffffff; }
+    .xsl-choice:hover { border-color: #257de0; }
+    .xsl-replay { margin-bottom: 16px; }
+    #jspsych-html-button-response-btngroup { max-width: 980px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <script src="design.js"></script>
+  <script src="xsl.js"></script>
+  <script>
+    // Settings for this run. See README.md: for a real run, supply imageFiles and
+    // audioFiles, and a completionUrl (or an onFinish that saves the data).
+    const XSL_CONFIG = {};
+    XSL.run(window.XSL_DESIGN, XSL_CONFIG);
+  </script>
+</body>
+</html>

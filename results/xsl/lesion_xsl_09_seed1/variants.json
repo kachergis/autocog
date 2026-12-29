@@ -1,0 +1,212 @@
+{
+  "pin": {
+    "name": "Commitment-gated claim exclusion with redistributed credit [pin]",
+    "description": "Learning is competitive and interference-limited. A fading trace of recent co-occurrence amplifies credit for repeated pairs. Each word forms a graded working hypothesis once its strongest object holds a dominant share of the word's association. A committed pair is strengthened further, and its object is withdrawn as a candidate for other co-present words. The new claim is that withdrawn credit is redistributed. A word that loses an object to another word's hypothesis hands that responsibility to its remaining co-present objects, as in genuine explaining-away, rather than just losing credit. Sparse or frequent designs therefore snowball into committed, exclusive mappings. Dense, ambiguous designs stay uncommitted and keep diffuse credit.",
+    "learn_source": "def learn(params, trials, n_words, n_objects):\n    d = params['d']\n    lam = params['lam']\n    Mmax = params['Mmax']\n    fl = params['fl']\n    b = params['b']\n    s = params['s']\n    r = params['r']\n    p = params['p']\n    rho = params['rho']\n    th = params['th']\n    kc = params['kc']\n    xi = params['xi']\n    q = 0.07\n    c = 0.5\n    g = 0.5\n    eps = 0.1\n    steep = 8.0\n    M = np.zeros((n_words, n_objects))\n    prev = np.zeros((n_words, n_objects))\n    for words, objs in trials:\n        words = np.asarray(words)\n        objs = np.asarray(objs)\n        nw = len(words)\n        no = len(objs)\n        enc = 1.0 / (1.0 + (no / c) ** g)\n        deff = min(0.95, d * (nw * no / 12.0) ** q * (no / 4.0) ** p)\n        ix = np.ix_(words, objs)\n        rows = M[words, :]\n        rs = rows / (rows.sum(1, keepdims=True) + 0.3)\n        mx = rs.max(1)\n        z = np.clip(steep * (mx - th), -30.0, 30.0)\n        commit = 1.0 / (1.0 + np.exp(-z))\n        rsb = rs[:, objs]\n        ratio = (rsb / (mx[:, None] + 1e-9)) ** 4\n        blk = M[ix].copy()\n        boost = 1.0 + r * prev[ix] + kc * commit[:, None] * ratio\n        contrib = commit[:, None] * rsb\n        tot = contrib.sum(0, keepdims=True)\n        cl = np.clip(tot - contrib, 0.0, 1.0)\n        M[words, :] *= (1.0 - deff)\n        M[:, objs] *= (1.0 - deff)\n        st = (blk + eps) ** s\n        stw = st * (1.0 - xi * cl)\n        rw = stw / (stw.sum(1, keepdims=True) + 1e-12)\n        ro = st / st.sum(0, keepdims=True)\n        inc = rw * ro\n        sat = np.clip(1.0 - blk / Mmax, 0.0, 1.0)\n        M[ix] = blk + lam * enc * boost * inc * sat\n        prev *= rho\n        prev[ix] = 1.0\n    col = M.sum(0, keepdims=True)\n    share = (M + 1e-9) / (col + 0.05)\n    out = M * share ** b\n    return out + fl + 1e-6\n",
+    "parameters": {
+      "d": "[0.0, 1.0]",
+      "lam": 6.0,
+      "Mmax": "[0.3, 30]",
+      "fl": "[0.0, 1.0]",
+      "b": "[0.0, 3.0]",
+      "s": "[0.01, 4]",
+      "r": "[0.0, 3.0]",
+      "ch_dec": "[0.3, 6]",
+      "p": "[-0.5, 1.5]",
+      "rho": "[0.0, 0.9]",
+      "th": "[0.2, 0.9]",
+      "kc": "[0, 40]",
+      "xi": 1.0
+    },
+    "rationale": "Lesion of xsl_09: xi = 1, lam = 6."
+  },
+  "lean": {
+    "name": "Commitment-gated claim exclusion with redistributed credit [lean]",
+    "description": "Learning is competitive and interference-limited. A fading trace of recent co-occurrence amplifies credit for repeated pairs. Each word forms a graded working hypothesis once its strongest object holds a dominant share of the word's association. A committed pair is strengthened further, and its object is withdrawn as a candidate for other co-present words. The new claim is that withdrawn credit is redistributed. A word that loses an object to another word's hypothesis hands that responsibility to its remaining co-present objects, as in genuine explaining-away, rather than just losing credit. Sparse or frequent designs therefore snowball into committed, exclusive mappings. Dense, ambiguous designs stay uncommitted and keep diffuse credit.",
+    "learn_source": "def learn(params, trials, n_words, n_objects):\n    d = params['d']\n    lam = params['lam']\n    Mmax = params['Mmax']\n    fl = params['fl']\n    b = params['b']\n    s = params['s']\n    r = params['r']\n    p = params['p']\n    rho = params['rho']\n    th = params['th']\n    kc = params['kc']\n    xi = params['xi']\n    q = 0.07\n    c = 0.5\n    g = 0.5\n    eps = 0.1\n    steep = 8.0\n    M = np.zeros((n_words, n_objects))\n    prev = np.zeros((n_words, n_objects))\n    for words, objs in trials:\n        words = np.asarray(words)\n        objs = np.asarray(objs)\n        nw = len(words)\n        no = len(objs)\n        enc = 1.0 / (1.0 + (no / c) ** g)\n        deff = min(0.95, d * (nw * no / 12.0) ** q * (no / 4.0) ** p)\n        ix = np.ix_(words, objs)\n        rows = M[words, :]\n        rs = rows / (rows.sum(1, keepdims=True) + 0.3)\n        mx = rs.max(1)\n        z = np.clip(steep * (mx - th), -30.0, 30.0)\n        commit = 1.0 / (1.0 + np.exp(-z))\n        rsb = rs[:, objs]\n        ratio = (rsb / (mx[:, None] + 1e-9)) ** 4\n        blk = M[ix].copy()\n        boost = 1.0 + r * prev[ix] + kc * commit[:, None] * ratio\n        contrib = commit[:, None] * rsb\n        tot = contrib.sum(0, keepdims=True)\n        cl = np.clip(tot - contrib, 0.0, 1.0)\n        M[words, :] *= (1.0 - deff)\n        M[:, objs] *= (1.0 - deff)\n        st = (blk + eps) ** s\n        stw = st * (1.0 - xi * cl)\n        rw = stw / (stw.sum(1, keepdims=True) + 1e-12)\n        ro = st / st.sum(0, keepdims=True)\n        inc = rw * ro\n        sat = np.clip(1.0 - blk / Mmax, 0.0, 1.0)\n        M[ix] = blk + lam * enc * boost * inc * sat\n        prev *= rho\n        prev[ix] = 1.0\n    col = M.sum(0, keepdims=True)\n    share = (M + 1e-9) / (col + 0.05)\n    out = M * share ** b\n    return out + fl + 1e-6\n",
+    "parameters": {
+      "d": "[0.0, 1.0]",
+      "lam": 6.0,
+      "Mmax": 1000000000.0,
+      "fl": "[0.0, 1.0]",
+      "b": "[0.0, 3.0]",
+      "s": "[0.01, 4]",
+      "r": "[0.0, 3.0]",
+      "ch_dec": "[0.3, 6]",
+      "p": 0.0,
+      "rho": "[0.0, 0.9]",
+      "th": "[0.2, 0.9]",
+      "kc": "[0, 40]",
+      "xi": 1.0
+    },
+    "rationale": "Lesion of xsl_09: pin + no saturation (Mmax off), no object-count decay scaling (p = 0)."
+  },
+  "lean-boost": {
+    "name": "Commitment-gated claim exclusion with redistributed credit [lean-boost]",
+    "description": "Learning is competitive and interference-limited. A fading trace of recent co-occurrence amplifies credit for repeated pairs. Each word forms a graded working hypothesis once its strongest object holds a dominant share of the word's association. A committed pair is strengthened further, and its object is withdrawn as a candidate for other co-present words. The new claim is that withdrawn credit is redistributed. A word that loses an object to another word's hypothesis hands that responsibility to its remaining co-present objects, as in genuine explaining-away, rather than just losing credit. Sparse or frequent designs therefore snowball into committed, exclusive mappings. Dense, ambiguous designs stay uncommitted and keep diffuse credit.",
+    "learn_source": "def learn(params, trials, n_words, n_objects):\n    d = params['d']\n    lam = params['lam']\n    Mmax = params['Mmax']\n    fl = params['fl']\n    b = params['b']\n    s = params['s']\n    r = params['r']\n    p = params['p']\n    rho = params['rho']\n    th = params['th']\n    kc = params['kc']\n    xi = params['xi']\n    q = 0.07\n    c = 0.5\n    g = 0.5\n    eps = 0.1\n    steep = 8.0\n    M = np.zeros((n_words, n_objects))\n    prev = np.zeros((n_words, n_objects))\n    for words, objs in trials:\n        words = np.asarray(words)\n        objs = np.asarray(objs)\n        nw = len(words)\n        no = len(objs)\n        enc = 1.0 / (1.0 + (no / c) ** g)\n        deff = min(0.95, d * (nw * no / 12.0) ** q * (no / 4.0) ** p)\n        ix = np.ix_(words, objs)\n        rows = M[words, :]\n        rs = rows / (rows.sum(1, keepdims=True) + 0.3)\n        mx = rs.max(1)\n        z = np.clip(steep * (mx - th), -30.0, 30.0)\n        commit = 1.0 / (1.0 + np.exp(-z))\n        rsb = rs[:, objs]\n        ratio = (rsb / (mx[:, None] + 1e-9)) ** 4\n        blk = M[ix].copy()\n        boost = 1.0 + r * prev[ix] + kc * commit[:, None] * ratio\n        contrib = commit[:, None] * rsb\n        tot = contrib.sum(0, keepdims=True)\n        cl = np.clip(tot - contrib, 0.0, 1.0)\n        M[words, :] *= (1.0 - deff)\n        M[:, objs] *= (1.0 - deff)\n        st = (blk + eps) ** s\n        stw = st * (1.0 - xi * cl)\n        rw = stw / (stw.sum(1, keepdims=True) + 1e-12)\n        ro = st / st.sum(0, keepdims=True)\n        inc = rw * ro\n        sat = np.clip(1.0 - blk / Mmax, 0.0, 1.0)\n        M[ix] = blk + lam * enc * boost * inc * sat\n        prev *= rho\n        prev[ix] = 1.0\n    col = M.sum(0, keepdims=True)\n    share = (M + 1e-9) / (col + 0.05)\n    out = M * share ** b\n    return out + fl + 1e-6\n",
+    "parameters": {
+      "d": "[0.0, 1.0]",
+      "lam": 6.0,
+      "Mmax": 1000000000.0,
+      "fl": "[0.0, 1.0]",
+      "b": "[0.0, 3.0]",
+      "s": "[0.01, 4]",
+      "r": "[0.0, 3.0]",
+      "ch_dec": "[0.3, 6]",
+      "p": 0.0,
+      "rho": "[0.0, 0.9]",
+      "th": "[0.2, 0.9]",
+      "kc": 0.0,
+      "xi": 1.0
+    },
+    "rationale": "Lesion of xsl_09: lean, no commitment boost (kc = 0)."
+  },
+  "lean-excl": {
+    "name": "Commitment-gated claim exclusion with redistributed credit [lean-excl]",
+    "description": "Learning is competitive and interference-limited. A fading trace of recent co-occurrence amplifies credit for repeated pairs. Each word forms a graded working hypothesis once its strongest object holds a dominant share of the word's association. A committed pair is strengthened further, and its object is withdrawn as a candidate for other co-present words. The new claim is that withdrawn credit is redistributed. A word that loses an object to another word's hypothesis hands that responsibility to its remaining co-present objects, as in genuine explaining-away, rather than just losing credit. Sparse or frequent designs therefore snowball into committed, exclusive mappings. Dense, ambiguous designs stay uncommitted and keep diffuse credit.",
+    "learn_source": "def learn(params, trials, n_words, n_objects):\n    d = params['d']\n    lam = params['lam']\n    Mmax = params['Mmax']\n    fl = params['fl']\n    b = params['b']\n    s = params['s']\n    r = params['r']\n    p = params['p']\n    rho = params['rho']\n    th = params['th']\n    kc = params['kc']\n    xi = params['xi']\n    q = 0.07\n    c = 0.5\n    g = 0.5\n    eps = 0.1\n    steep = 8.0\n    M = np.zeros((n_words, n_objects))\n    prev = np.zeros((n_words, n_objects))\n    for words, objs in trials:\n        words = np.asarray(words)\n        objs = np.asarray(objs)\n        nw = len(words)\n        no = len(objs)\n        enc = 1.0 / (1.0 + (no / c) ** g)\n        deff = min(0.95, d * (nw * no / 12.0) ** q * (no / 4.0) ** p)\n        ix = np.ix_(words, objs)\n        rows = M[words, :]\n        rs = rows / (rows.sum(1, keepdims=True) + 0.3)\n        mx = rs.max(1)\n        z = np.clip(steep * (mx - th), -30.0, 30.0)\n        commit = 1.0 / (1.0 + np.exp(-z))\n        rsb = rs[:, objs]\n        ratio = (rsb / (mx[:, None] + 1e-9)) ** 4\n        blk = M[ix].copy()\n        boost = 1.0 + r * prev[ix] + kc * commit[:, None] * ratio\n        contrib = commit[:, None] * rsb\n        tot = contrib.sum(0, keepdims=True)\n        cl = np.clip(tot - contrib, 0.0, 1.0)\n        M[words, :] *= (1.0 - deff)\n        M[:, objs] *= (1.0 - deff)\n        st = (blk + eps) ** s\n        stw = st * (1.0 - xi * cl)\n        rw = stw / (stw.sum(1, keepdims=True) + 1e-12)\n        ro = st / st.sum(0, keepdims=True)\n        inc = rw * ro\n        sat = np.clip(1.0 - blk / Mmax, 0.0, 1.0)\n        M[ix] = blk + lam * enc * boost * inc * sat\n        prev *= rho\n        prev[ix] = 1.0\n    col = M.sum(0, keepdims=True)\n    share = (M + 1e-9) / (col + 0.05)\n    out = M * share ** b\n    return out + fl + 1e-6\n",
+    "parameters": {
+      "d": "[0.0, 1.0]",
+      "lam": 6.0,
+      "Mmax": 1000000000.0,
+      "fl": "[0.0, 1.0]",
+      "b": "[0.0, 3.0]",
+      "s": "[0.01, 4]",
+      "r": "[0.0, 3.0]",
+      "ch_dec": "[0.3, 6]",
+      "p": 0.0,
+      "rho": "[0.0, 0.9]",
+      "th": "[0.2, 0.9]",
+      "kc": "[0, 40]",
+      "xi": 0.0
+    },
+    "rationale": "Lesion of xsl_09: lean, no claim exclusion or redistribution (xi = 0)."
+  },
+  "lean-commit": {
+    "name": "Commitment-gated claim exclusion with redistributed credit [lean-commit]",
+    "description": "Learning is competitive and interference-limited. A fading trace of recent co-occurrence amplifies credit for repeated pairs. Each word forms a graded working hypothesis once its strongest object holds a dominant share of the word's association. A committed pair is strengthened further, and its object is withdrawn as a candidate for other co-present words. The new claim is that withdrawn credit is redistributed. A word that loses an object to another word's hypothesis hands that responsibility to its remaining co-present objects, as in genuine explaining-away, rather than just losing credit. Sparse or frequent designs therefore snowball into committed, exclusive mappings. Dense, ambiguous designs stay uncommitted and keep diffuse credit.",
+    "learn_source": "def learn(params, trials, n_words, n_objects):\n    d = params['d']\n    lam = params['lam']\n    Mmax = params['Mmax']\n    fl = params['fl']\n    b = params['b']\n    s = params['s']\n    r = params['r']\n    p = params['p']\n    rho = params['rho']\n    th = params['th']\n    kc = params['kc']\n    xi = params['xi']\n    q = 0.07\n    c = 0.5\n    g = 0.5\n    eps = 0.1\n    steep = 8.0\n    M = np.zeros((n_words, n_objects))\n    prev = np.zeros((n_words, n_objects))\n    for words, objs in trials:\n        words = np.asarray(words)\n        objs = np.asarray(objs)\n        nw = len(words)\n        no = len(objs)\n        enc = 1.0 / (1.0 + (no / c) ** g)\n        deff = min(0.95, d * (nw * no / 12.0) ** q * (no / 4.0) ** p)\n        ix = np.ix_(words, objs)\n        rows = M[words, :]\n        rs = rows / (rows.sum(1, keepdims=True) + 0.3)\n        mx = rs.max(1)\n        z = np.clip(steep * (mx - th), -30.0, 30.0)\n        commit = 1.0 / (1.0 + np.exp(-z))\n        rsb = rs[:, objs]\n        ratio = (rsb / (mx[:, None] + 1e-9)) ** 4\n        blk = M[ix].copy()\n        boost = 1.0 + r * prev[ix] + kc * commit[:, None] * ratio\n        contrib = commit[:, None] * rsb\n        tot = contrib.sum(0, keepdims=True)\n        cl = np.clip(tot - contrib, 0.0, 1.0)\n        M[words, :] *= (1.0 - deff)\n        M[:, objs] *= (1.0 - deff)\n        st = (blk + eps) ** s\n        stw = st * (1.0 - xi * cl)\n        rw = stw / (stw.sum(1, keepdims=True) + 1e-12)\n        ro = st / st.sum(0, keepdims=True)\n        inc = rw * ro\n        sat = np.clip(1.0 - blk / Mmax, 0.0, 1.0)\n        M[ix] = blk + lam * enc * boost * inc * sat\n        prev *= rho\n        prev[ix] = 1.0\n    col = M.sum(0, keepdims=True)\n    share = (M + 1e-9) / (col + 0.05)\n    out = M * share ** b\n    return out + fl + 1e-6\n",
+    "parameters": {
+      "d": "[0.0, 1.0]",
+      "lam": 6.0,
+      "Mmax": 1000000000.0,
+      "fl": "[0.0, 1.0]",
+      "b": "[0.0, 3.0]",
+      "s": "[0.01, 4]",
+      "r": "[0.0, 3.0]",
+      "ch_dec": "[0.3, 6]",
+      "p": 0.0,
+      "rho": "[0.0, 0.9]",
+      "th": 0.5,
+      "kc": 0.0,
+      "xi": 0.0
+    },
+    "rationale": "Lesion of xsl_09: lean, no commitment (kc = 0, xi = 0)."
+  },
+  "lean-contig": {
+    "name": "Commitment-gated claim exclusion with redistributed credit [lean-contig]",
+    "description": "Learning is competitive and interference-limited. A fading trace of recent co-occurrence amplifies credit for repeated pairs. Each word forms a graded working hypothesis once its strongest object holds a dominant share of the word's association. A committed pair is strengthened further, and its object is withdrawn as a candidate for other co-present words. The new claim is that withdrawn credit is redistributed. A word that loses an object to another word's hypothesis hands that responsibility to its remaining co-present objects, as in genuine explaining-away, rather than just losing credit. Sparse or frequent designs therefore snowball into committed, exclusive mappings. Dense, ambiguous designs stay uncommitted and keep diffuse credit.",
+    "learn_source": "def learn(params, trials, n_words, n_objects):\n    d = params['d']\n    lam = params['lam']\n    Mmax = params['Mmax']\n    fl = params['fl']\n    b = params['b']\n    s = params['s']\n    r = params['r']\n    p = params['p']\n    rho = params['rho']\n    th = params['th']\n    kc = params['kc']\n    xi = params['xi']\n    q = 0.07\n    c = 0.5\n    g = 0.5\n    eps = 0.1\n    steep = 8.0\n    M = np.zeros((n_words, n_objects))\n    prev = np.zeros((n_words, n_objects))\n    for words, objs in trials:\n        words = np.asarray(words)\n        objs = np.asarray(objs)\n        nw = len(words)\n        no = len(objs)\n        enc = 1.0 / (1.0 + (no / c) ** g)\n        deff = min(0.95, d * (nw * no / 12.0) ** q * (no / 4.0) ** p)\n        ix = np.ix_(words, objs)\n        rows = M[words, :]\n        rs = rows / (rows.sum(1, keepdims=True) + 0.3)\n        mx = rs.max(1)\n        z = np.clip(steep * (mx - th), -30.0, 30.0)\n        commit = 1.0 / (1.0 + np.exp(-z))\n        rsb = rs[:, objs]\n        ratio = (rsb / (mx[:, None] + 1e-9)) ** 4\n        blk = M[ix].copy()\n        boost = 1.0 + r * prev[ix] + kc * commit[:, None] * ratio\n        contrib = commit[:, None] * rsb\n        tot = contrib.sum(0, keepdims=True)\n        cl = np.clip(tot - contrib, 0.0, 1.0)\n        M[words, :] *= (1.0 - deff)\n        M[:, objs] *= (1.0 - deff)\n        st = (blk + eps) ** s\n        stw = st * (1.0 - xi * cl)\n        rw = stw / (stw.sum(1, keepdims=True) + 1e-12)\n        ro = st / st.sum(0, keepdims=True)\n        inc = rw * ro\n        sat = np.clip(1.0 - blk / Mmax, 0.0, 1.0)\n        M[ix] = blk + lam * enc * boost * inc * sat\n        prev *= rho\n        prev[ix] = 1.0\n    col = M.sum(0, keepdims=True)\n    share = (M + 1e-9) / (col + 0.05)\n    out = M * share ** b\n    return out + fl + 1e-6\n",
+    "parameters": {
+      "d": "[0.0, 1.0]",
+      "lam": 6.0,
+      "Mmax": 1000000000.0,
+      "fl": "[0.0, 1.0]",
+      "b": "[0.0, 3.0]",
+      "s": "[0.01, 4]",
+      "r": 0.0,
+      "ch_dec": "[0.3, 6]",
+      "p": 0.0,
+      "rho": 0.0,
+      "th": "[0.2, 0.9]",
+      "kc": "[0, 40]",
+      "xi": 1.0
+    },
+    "rationale": "Lesion of xsl_09: lean, no contiguity trace (r = 0)."
+  },
+  "lean-testcomp": {
+    "name": "Commitment-gated claim exclusion with redistributed credit [lean-testcomp]",
+    "description": "Learning is competitive and interference-limited. A fading trace of recent co-occurrence amplifies credit for repeated pairs. Each word forms a graded working hypothesis once its strongest object holds a dominant share of the word's association. A committed pair is strengthened further, and its object is withdrawn as a candidate for other co-present words. The new claim is that withdrawn credit is redistributed. A word that loses an object to another word's hypothesis hands that responsibility to its remaining co-present objects, as in genuine explaining-away, rather than just losing credit. Sparse or frequent designs therefore snowball into committed, exclusive mappings. Dense, ambiguous designs stay uncommitted and keep diffuse credit.",
+    "learn_source": "def learn(params, trials, n_words, n_objects):\n    d = params['d']\n    lam = params['lam']\n    Mmax = params['Mmax']\n    fl = params['fl']\n    b = params['b']\n    s = params['s']\n    r = params['r']\n    p = params['p']\n    rho = params['rho']\n    th = params['th']\n    kc = params['kc']\n    xi = params['xi']\n    q = 0.07\n    c = 0.5\n    g = 0.5\n    eps = 0.1\n    steep = 8.0\n    M = np.zeros((n_words, n_objects))\n    prev = np.zeros((n_words, n_objects))\n    for words, objs in trials:\n        words = np.asarray(words)\n        objs = np.asarray(objs)\n        nw = len(words)\n        no = len(objs)\n        enc = 1.0 / (1.0 + (no / c) ** g)\n        deff = min(0.95, d * (nw * no / 12.0) ** q * (no / 4.0) ** p)\n        ix = np.ix_(words, objs)\n        rows = M[words, :]\n        rs = rows / (rows.sum(1, keepdims=True) + 0.3)\n        mx = rs.max(1)\n        z = np.clip(steep * (mx - th), -30.0, 30.0)\n        commit = 1.0 / (1.0 + np.exp(-z))\n        rsb = rs[:, objs]\n        ratio = (rsb / (mx[:, None] + 1e-9)) ** 4\n        blk = M[ix].copy()\n        boost = 1.0 + r * prev[ix] + kc * commit[:, None] * ratio\n        contrib = commit[:, None] * rsb\n        tot = contrib.sum(0, keepdims=True)\n        cl = np.clip(tot - contrib, 0.0, 1.0)\n        M[words, :] *= (1.0 - deff)\n        M[:, objs] *= (1.0 - deff)\n        st = (blk + eps) ** s\n        stw = st * (1.0 - xi * cl)\n        rw = stw / (stw.sum(1, keepdims=True) + 1e-12)\n        ro = st / st.sum(0, keepdims=True)\n        inc = rw * ro\n        sat = np.clip(1.0 - blk / Mmax, 0.0, 1.0)\n        M[ix] = blk + lam * enc * boost * inc * sat\n        prev *= rho\n        prev[ix] = 1.0\n    col = M.sum(0, keepdims=True)\n    share = (M + 1e-9) / (col + 0.05)\n    out = M * share ** b\n    return out + fl + 1e-6\n",
+    "parameters": {
+      "d": "[0.0, 1.0]",
+      "lam": 6.0,
+      "Mmax": 1000000000.0,
+      "fl": "[0.0, 1.0]",
+      "b": 0.0,
+      "s": "[0.01, 4]",
+      "r": "[0.0, 3.0]",
+      "ch_dec": "[0.3, 6]",
+      "p": 0.0,
+      "rho": "[0.0, 0.9]",
+      "th": "[0.2, 0.9]",
+      "kc": "[0, 40]",
+      "xi": 1.0
+    },
+    "rationale": "Lesion of xsl_09: lean, no test-time competition (b = 0)."
+  },
+  "lean-boost-freelam": {
+    "name": "Commitment-gated claim exclusion with redistributed credit [lean-boost-freelam]",
+    "description": "Learning is competitive and interference-limited. A fading trace of recent co-occurrence amplifies credit for repeated pairs. Each word forms a graded working hypothesis once its strongest object holds a dominant share of the word's association. A committed pair is strengthened further, and its object is withdrawn as a candidate for other co-present words. The new claim is that withdrawn credit is redistributed. A word that loses an object to another word's hypothesis hands that responsibility to its remaining co-present objects, as in genuine explaining-away, rather than just losing credit. Sparse or frequent designs therefore snowball into committed, exclusive mappings. Dense, ambiguous designs stay uncommitted and keep diffuse credit.",
+    "learn_source": "def learn(params, trials, n_words, n_objects):\n    d = params['d']\n    lam = params['lam']\n    Mmax = params['Mmax']\n    fl = params['fl']\n    b = params['b']\n    s = params['s']\n    r = params['r']\n    p = params['p']\n    rho = params['rho']\n    th = params['th']\n    kc = params['kc']\n    xi = params['xi']\n    q = 0.07\n    c = 0.5\n    g = 0.5\n    eps = 0.1\n    steep = 8.0\n    M = np.zeros((n_words, n_objects))\n    prev = np.zeros((n_words, n_objects))\n    for words, objs in trials:\n        words = np.asarray(words)\n        objs = np.asarray(objs)\n        nw = len(words)\n        no = len(objs)\n        enc = 1.0 / (1.0 + (no / c) ** g)\n        deff = min(0.95, d * (nw * no / 12.0) ** q * (no / 4.0) ** p)\n        ix = np.ix_(words, objs)\n        rows = M[words, :]\n        rs = rows / (rows.sum(1, keepdims=True) + 0.3)\n        mx = rs.max(1)\n        z = np.clip(steep * (mx - th), -30.0, 30.0)\n        commit = 1.0 / (1.0 + np.exp(-z))\n        rsb = rs[:, objs]\n        ratio = (rsb / (mx[:, None] + 1e-9)) ** 4\n        blk = M[ix].copy()\n        boost = 1.0 + r * prev[ix] + kc * commit[:, None] * ratio\n        contrib = commit[:, None] * rsb\n        tot = contrib.sum(0, keepdims=True)\n        cl = np.clip(tot - contrib, 0.0, 1.0)\n        M[words, :] *= (1.0 - deff)\n        M[:, objs] *= (1.0 - deff)\n        st = (blk + eps) ** s\n        stw = st * (1.0 - xi * cl)\n        rw = stw / (stw.sum(1, keepdims=True) + 1e-12)\n        ro = st / st.sum(0, keepdims=True)\n        inc = rw * ro\n        sat = np.clip(1.0 - blk / Mmax, 0.0, 1.0)\n        M[ix] = blk + lam * enc * boost * inc * sat\n        prev *= rho\n        prev[ix] = 1.0\n    col = M.sum(0, keepdims=True)\n    share = (M + 1e-9) / (col + 0.05)\n    out = M * share ** b\n    return out + fl + 1e-6\n",
+    "parameters": {
+      "d": "[0.0, 1.0]",
+      "lam": "[0.05, 6]",
+      "Mmax": 1000000000.0,
+      "fl": "[0.0, 1.0]",
+      "b": "[0.0, 3.0]",
+      "s": "[0.01, 4]",
+      "r": "[0.0, 3.0]",
+      "ch_dec": "[0.3, 6]",
+      "p": 0.0,
+      "rho": "[0.0, 0.9]",
+      "th": "[0.2, 0.9]",
+      "kc": 0.0,
+      "xi": 1.0
+    },
+    "rationale": "Lesion of xsl_09: lean-boost with lam free."
+  },
+  "lean-commit-freelam": {
+    "name": "Commitment-gated claim exclusion with redistributed credit [lean-commit-freelam]",
+    "description": "Learning is competitive and interference-limited. A fading trace of recent co-occurrence amplifies credit for repeated pairs. Each word forms a graded working hypothesis once its strongest object holds a dominant share of the word's association. A committed pair is strengthened further, and its object is withdrawn as a candidate for other co-present words. The new claim is that withdrawn credit is redistributed. A word that loses an object to another word's hypothesis hands that responsibility to its remaining co-present objects, as in genuine explaining-away, rather than just losing credit. Sparse or frequent designs therefore snowball into committed, exclusive mappings. Dense, ambiguous designs stay uncommitted and keep diffuse credit.",
+    "learn_source": "def learn(params, trials, n_words, n_objects):\n    d = params['d']\n    lam = params['lam']\n    Mmax = params['Mmax']\n    fl = params['fl']\n    b = params['b']\n    s = params['s']\n    r = params['r']\n    p = params['p']\n    rho = params['rho']\n    th = params['th']\n    kc = params['kc']\n    xi = params['xi']\n    q = 0.07\n    c = 0.5\n    g = 0.5\n    eps = 0.1\n    steep = 8.0\n    M = np.zeros((n_words, n_objects))\n    prev = np.zeros((n_words, n_objects))\n    for words, objs in trials:\n        words = np.asarray(words)\n        objs = np.asarray(objs)\n        nw = len(words)\n        no = len(objs)\n        enc = 1.0 / (1.0 + (no / c) ** g)\n        deff = min(0.95, d * (nw * no / 12.0) ** q * (no / 4.0) ** p)\n        ix = np.ix_(words, objs)\n        rows = M[words, :]\n        rs = rows / (rows.sum(1, keepdims=True) + 0.3)\n        mx = rs.max(1)\n        z = np.clip(steep * (mx - th), -30.0, 30.0)\n        commit = 1.0 / (1.0 + np.exp(-z))\n        rsb = rs[:, objs]\n        ratio = (rsb / (mx[:, None] + 1e-9)) ** 4\n        blk = M[ix].copy()\n        boost = 1.0 + r * prev[ix] + kc * commit[:, None] * ratio\n        contrib = commit[:, None] * rsb\n        tot = contrib.sum(0, keepdims=True)\n        cl = np.clip(tot - contrib, 0.0, 1.0)\n        M[words, :] *= (1.0 - deff)\n        M[:, objs] *= (1.0 - deff)\n        st = (blk + eps) ** s\n        stw = st * (1.0 - xi * cl)\n        rw = stw / (stw.sum(1, keepdims=True) + 1e-12)\n        ro = st / st.sum(0, keepdims=True)\n        inc = rw * ro\n        sat = np.clip(1.0 - blk / Mmax, 0.0, 1.0)\n        M[ix] = blk + lam * enc * boost * inc * sat\n        prev *= rho\n        prev[ix] = 1.0\n    col = M.sum(0, keepdims=True)\n    share = (M + 1e-9) / (col + 0.05)\n    out = M * share ** b\n    return out + fl + 1e-6\n",
+    "parameters": {
+      "d": "[0.0, 1.0]",
+      "lam": "[0.05, 6]",
+      "Mmax": 1000000000.0,
+      "fl": "[0.0, 1.0]",
+      "b": "[0.0, 3.0]",
+      "s": "[0.01, 4]",
+      "r": "[0.0, 3.0]",
+      "ch_dec": "[0.3, 6]",
+      "p": 0.0,
+      "rho": "[0.0, 0.9]",
+      "th": 0.5,
+      "kc": 0.0,
+      "xi": 0.0
+    },
+    "rationale": "Lesion of xsl_09: lean-commit with lam free."
+  },
+  "core": {
+    "name": "Commitment-gated claim exclusion with redistributed credit [core]",
+    "description": "Learning is competitive and interference-limited. A fading trace of recent co-occurrence amplifies credit for repeated pairs. Each word forms a graded working hypothesis once its strongest object holds a dominant share of the word's association. A committed pair is strengthened further, and its object is withdrawn as a candidate for other co-present words. The new claim is that withdrawn credit is redistributed. A word that loses an object to another word's hypothesis hands that responsibility to its remaining co-present objects, as in genuine explaining-away, rather than just losing credit. Sparse or frequent designs therefore snowball into committed, exclusive mappings. Dense, ambiguous designs stay uncommitted and keep diffuse credit.",
+    "learn_source": "def learn(params, trials, n_words, n_objects):\n    d = params['d']\n    lam = params['lam']\n    Mmax = params['Mmax']\n    fl = params['fl']\n    b = params['b']\n    s = params['s']\n    r = params['r']\n    p = params['p']\n    rho = params['rho']\n    th = params['th']\n    kc = params['kc']\n    xi = params['xi']\n    q = 0.07\n    c = 0.5\n    g = 0.5\n    eps = 0.1\n    steep = 8.0\n    M = np.zeros((n_words, n_objects))\n    prev = np.zeros((n_words, n_objects))\n    for words, objs in trials:\n        words = np.asarray(words)\n        objs = np.asarray(objs)\n        nw = len(words)\n        no = len(objs)\n        enc = 1.0 / (1.0 + (no / c) ** g)\n        deff = min(0.95, d * (nw * no / 12.0) ** q * (no / 4.0) ** p)\n        ix = np.ix_(words, objs)\n        rows = M[words, :]\n        rs = rows / (rows.sum(1, keepdims=True) + 0.3)\n        mx = rs.max(1)\n        z = np.clip(steep * (mx - th), -30.0, 30.0)\n        commit = 1.0 / (1.0 + np.exp(-z))\n        rsb = rs[:, objs]\n        ratio = (rsb / (mx[:, None] + 1e-9)) ** 4\n        blk = M[ix].copy()\n        boost = 1.0 + r * prev[ix] + kc * commit[:, None] * ratio\n        contrib = commit[:, None] * rsb\n        tot = contrib.sum(0, keepdims=True)\n        cl = np.clip(tot - contrib, 0.0, 1.0)\n        M[words, :] *= (1.0 - deff)\n        M[:, objs] *= (1.0 - deff)\n        st = (blk + eps) ** s\n        stw = st * (1.0 - xi * cl)\n        rw = stw / (stw.sum(1, keepdims=True) + 1e-12)\n        ro = st / st.sum(0, keepdims=True)\n        inc = rw * ro\n        sat = np.clip(1.0 - blk / Mmax, 0.0, 1.0)\n        M[ix] = blk + lam * enc * boost * inc * sat\n        prev *= rho\n        prev[ix] = 1.0\n    col = M.sum(0, keepdims=True)\n    share = (M + 1e-9) / (col + 0.05)\n    out = M * share ** b\n    return out + fl + 1e-6\n",
+    "parameters": {
+      "d": "[0.0, 1.0]",
+      "lam": 6.0,
+      "Mmax": 1000000000.0,
+      "fl": "[0.0, 1.0]",
+      "b": 0.0,
+      "s": "[0.01, 4]",
+      "r": "[0.0, 3.0]",
+      "ch_dec": "[0.3, 6]",
+      "p": 0.0,
+      "rho": "[0.0, 0.9]",
+      "th": "[0.2, 0.9]",
+      "kc": "[0, 40]",
+      "xi": 0.0
+    },
+    "rationale": "Lesion of xsl_09: lean, no claim exclusion and no test-time competition (xi = 0, b = 0)."
+  }
+}
