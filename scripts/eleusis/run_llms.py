@@ -53,12 +53,13 @@ def missing_keys(llms: list[str]) -> list[str]:
 
 
 def tokens(record: dict) -> Counter:
-    """Token counts of accepted replies. Redrawn replies are billed but not
-    counted, because the clients do not return usage when they fail."""
+    """Token counts of all replies, redrawn ones included. Draws that failed
+    inside the client are billed but missing, as they return no usage."""
     c: Counter = Counter()
-    for s in record["sequences"]:
-        for t in s["turns"]:
-            c.update({k: v for k, v in t["usage"].items() if "token" in k and isinstance(v, int)})
+    turns_ = [t for s in record["sequences"] for t in s["turns"]]
+    failed = [f for t in [*turns_, record.get("error") or {}] for f in t.get("failed", [])]
+    for r in turns_ + failed:
+        c.update({k: v for k, v in r.get("usage", {}).items() if "token" in k and isinstance(v, int)})
     return c
 
 

@@ -17,7 +17,7 @@ import pytest
 
 from src.eleusis.items import load
 from src.eleusis.learners import Evidence
-from src.eleusis.session import (MAX_TRIES, NAME, PROBES, VERSIONS, Turn, ask, instructions, parse,
+from src.eleusis.session import (MAX_REDRAWS, MAX_TRIES, NAME, PROBES, VERSIONS, Turn, ask, instructions, parse,
                                  plan_session, run_session, turns)
 from src.eleusis.subjects import LLMS, SimulatedSubject, make_subject, settings
 
@@ -113,7 +113,10 @@ def test_parse_variants(text):
 @pytest.mark.parametrize("text", [
     None, "", "1: accept\nRule: red", "1: accept\n2: reject", "1: accept or reject\n2: reject\nRule: red",
     "1: accept\n1: reject\n2: reject\nRule: red", "1: accept\n2: reject\n3: accept\nRule: red",
-    "1: would not accept\n2: reject\nRule: red", "1: accept\n2: reject\nRule:"])
+    "1: would not accept\n2: reject\nRule: red", "1: accept\n2: reject\nRule:",
+    # A model stuck repeating itself, as GLM-5.3 did with one probe per message.
+    "1: accept1: accept1: reject\n2: reject\nRule: red", "1: reject1: reject1: rej\n2: reject\nRule: red",
+    "1: accept\n2: reject\nRule: " + "red " * 2000])
 def test_parse_refuses_unclear_replies(text):
     with pytest.raises(ValueError):
         parse(text, TWO)
@@ -176,6 +179,45 @@ def test_stopped_session_resumes_where_it_was(tmp_path):
     assert rest.seen == whole.seen[2:]
     again = Scripted()
     assert run_session(again, TESTS, CHECKS, header(), path) == done and not again.seen
+
+
+def test_repeated_answers_never_enter_the_conversation(tmp_path):
+    """One such reply, 393,000 characters long, was resent with every later message."""
+    stuck = "1: accept" * 40_000
+    client = Scripted(stuck, "1: accept")
+    chat = client.chat
+    client.chat = lambda m, s: chat(m, s) if client.replies else SimpleNamespace(
+        text="Rule: any" if "What is the rule" in m[-1]["content"]
+        else m[-1]["content"].rsplit("\n", 1)[1].replace("accept or reject", "accept"), usage={"output_tokens": 5})
+    done = run_session(client, TESTS, CHECKS, header(probes="single"), tmp_path / "s.json")
+    first = done["sequences"][0]["turns"][0]
+    assert first["reply"] == "1: accept" and len(first["failed"]) == 1
+    assert first["failed"][0]["usage"] == {"input_tokens": 1}
+    assert (tmp_path / "s.json").stat().st_size < 200_000  # the runaway is stored cut short
+    assert script("run_llms").tokens(done)["input_tokens"] == 2  # redrawn replies are paid for too
+
+
+def test_a_session_stops_after_too_many_redraws(tmp_path):
+    good = "\n".join(f"{i}: accept" for i in range(1, 9)) + "\nRule: anything goes"
+    client = Scripted(*["hm", "hm", good] * 14)
+    with pytest.raises(RuntimeError, match="redraw"):
+        run_session(client, TESTS, CHECKS, header(), tmp_path / "s.json")
+    assert len(client.seen) <= 1.5 * (MAX_REDRAWS + MAX_TRIES)
+    saved = json.loads((tmp_path / "s.json").read_text())
+    assert not saved["complete"] and "redraw" in saved["error"]["message"]
+
+
+def test_resuming_refuses_saved_replies_that_are_no_longer_readable(tmp_path):
+    path = tmp_path / "s.json"
+    with pytest.raises(KeyError):
+        run_session(Scripted(None, None, KeyError("boom")), TESTS, CHECKS, header(), path)
+    saved = json.loads(path.read_text())
+    saved["sequences"][0]["turns"][0]["reply"] = "1: accept1: accept"
+    path.write_text(json.dumps(saved))
+    client = Scripted()
+    with pytest.raises(ValueError, match="cannot be read"):
+        run_session(client, TESTS, CHECKS, header(), path)
+    assert not client.seen
 
 
 @pytest.mark.parametrize("change", [{"settings": {"model": "other"}}, {"items": "other"}, {"seed": 1}])

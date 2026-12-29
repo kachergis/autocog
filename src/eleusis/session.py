@@ -32,6 +32,8 @@ from src.eleusis.rules import card_name, tile_name
 VERSIONS = ("cards", "tiles")
 PROBES = ("together", "single", "fresh")
 MAX_TRIES = 4  # draws per message before a session is given up
+MAX_REDRAWS = 10  # unreadable replies per run of a session before it is given up
+MAX_REPLY = 4000  # characters; a longer reply is a model stuck repeating itself
 NAME = {"cards": card_name, "tiles": tile_name}
 _THING = {"cards": "card", "tiles": "tile"}
 _STIMULI = {
@@ -139,6 +141,8 @@ def parse(text: str | None, turn: Turn) -> tuple[list[int], str | None]:
     """Answers (1 = accept) in the order asked, and the stated rule.
 
     Raises ValueError unless every probe has exactly one clear answer."""
+    if len(text or "") > MAX_REPLY:
+        raise ValueError(f"runaway reply of {len(text):,} characters")
     answers: dict[int, int] = {}
     rule = None
     for line in (text or "").splitlines():
@@ -148,11 +152,14 @@ def parse(text: str | None, turn: Turn) -> tuple[list[int], str | None]:
         m = _LINE.match(line)
         if not m or rule is not None:
             continue
+        # Counted without word boundaries: "1: accept1: accept" is two verdicts.
+        if len(re.findall("accept|reject", m.group(2), re.I)) > 1:
+            raise ValueError(f"unclear answer: {line[:200]!r}")
         words = {w.lower() for w in _VERDICT.findall(m.group(2))}
         if not words:
             continue
         number = int(m.group(1))
-        if len(words) > 1 or number in answers or re.search(r"\bnot\b|n't\b", m.group(2), re.I):
+        if number in answers or re.search(r"\bnot\b|n't\b", m.group(2), re.I):
             raise ValueError(f"unclear answer: {line!r}")
         answers[number] = int(words == {"accept"})
     if set(answers) != set(turn.numbers):
@@ -174,13 +181,14 @@ def ask(client, messages: list[dict], system: str, turn: Turn,
     """Send one message, drawing again if the reply cannot be read."""
     failed = []
     for attempt in range(MAX_TRIES):
-        start, reply = time.time(), None
+        start, reply, usage = time.time(), None, {}
         try:
             r = client.chat(messages, system)
-            reply = r.text
+            reply, usage = r.text, r.usage
             answers, rule = parse(reply, turn)
         except Exception as exc:  # noqa: BLE001 - sorted by _retryable
-            failed.append({"reply": reply, "error": f"{type(exc).__name__}: {exc}"[:500]})
+            failed.append({"reply": reply and reply[:MAX_REPLY], "length": len(reply or ""),
+                           "usage": usage, "error": f"{type(exc).__name__}: {exc}"[:500]})
             if not _retryable(exc) or attempt == MAX_TRIES - 1:
                 exc.failed_replies = failed
                 raise
@@ -220,9 +228,17 @@ def run_session(client, tests: list[Item], checks: list[Item], header: dict, pat
             raise ValueError(f"{path} was run with other settings, items or prompts; use a new --out")
         if old["complete"]:
             return old
+        for s, want in zip(old["sequences"], all_turns):
+            for t, turn in zip(s["turns"], want):
+                try:
+                    parse(t["reply"], turn)
+                except ValueError as exc:
+                    raise ValueError(f"{path} holds a reply that cannot be read ({exc}); "
+                                     "use a new --out") from exc
         record = {**old, "error": None}
 
     messages: list[dict] = []
+    redraws = 0
     for seq, wanted in zip(record["sequences"], all_turns):
         for i, turn in enumerate(wanted):
             if turn.new_conversation:
@@ -231,6 +247,9 @@ def run_session(client, tests: list[Item], checks: list[Item], header: dict, pat
             if i >= len(seq["turns"]):
                 try:
                     seq["turns"].append(ask(client, messages, system, turn))
+                    redraws += len(seq["turns"][-1]["failed"])
+                    if redraws > MAX_REDRAWS:
+                        raise RuntimeError(f"stopped after {redraws} redraws in one session")
                 except Exception as exc:
                     record["error"] = {"message": f"{type(exc).__name__}: {exc}"[:500],
                                        "sequence": seq["label"],
