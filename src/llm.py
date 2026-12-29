@@ -5,6 +5,7 @@ the default. MockClient is used in unit tests.
 """
 from __future__ import annotations
 
+import importlib
 import json as _json
 import random as _random
 import time as _time
@@ -50,9 +51,9 @@ _TRANSIENT_HTTP_EXC_TYPES: tuple[type[BaseException], ...] | None = None
 
 
 def _transient_http_exc_types() -> tuple[type[BaseException], ...]:
-    """Resolve transient httpx/httpcore exception types lazily.
+    """Resolve transient httpx/httpx2/httpcore exception types lazily.
 
-    Both libraries are pulled in transitively by google-genai / anthropic /
+    These libraries are pulled in transitively by google-genai / anthropic /
     openai but we still guard the imports so a missing dep doesn't crash
     module load.
     """
@@ -60,23 +61,25 @@ def _transient_http_exc_types() -> tuple[type[BaseException], ...]:
     if _TRANSIENT_HTTP_EXC_TYPES is not None:
         return _TRANSIENT_HTTP_EXC_TYPES
     found: list[type[BaseException]] = []
-    try:
-        import httpx  # type: ignore
-
-        found.extend(
-            [
-                httpx.RemoteProtocolError,
-                httpx.ConnectError,
-                httpx.ReadError,
-                httpx.WriteError,
-                httpx.ConnectTimeout,
-                httpx.ReadTimeout,
-                httpx.WriteTimeout,
-                httpx.PoolTimeout,
-            ]
-        )
-    except Exception:
-        pass
+    # Newer SDKs (anthropic 1.x among them) use httpx2, whose classes are
+    # separate from httpx's, so both are listed.
+    for name in ("httpx", "httpx2"):
+        try:
+            lib = importlib.import_module(name)
+            found.extend(
+                [
+                    lib.RemoteProtocolError,
+                    lib.ConnectError,
+                    lib.ReadError,
+                    lib.WriteError,
+                    lib.ConnectTimeout,
+                    lib.ReadTimeout,
+                    lib.WriteTimeout,
+                    lib.PoolTimeout,
+                ]
+            )
+        except Exception:
+            pass
     try:
         import httpcore  # type: ignore
 
@@ -85,8 +88,10 @@ def _transient_http_exc_types() -> tuple[type[BaseException], ...]:
         pass
     # The OpenAI SDK wraps httpx connection/timeout errors in its own
     # APIConnectionError (APITimeoutError is a subclass), so the httpx
-    # classes above never reach us on that path.
+    # classes above never reach us on that path. The Anthropic SDK does the
+    # same, from 2.x also for a stream cut mid-reply.
     found.append(openai.APIConnectionError)
+    found.append(anthropic.APIConnectionError)
     _TRANSIENT_HTTP_EXC_TYPES = tuple(found)
     return _TRANSIENT_HTTP_EXC_TYPES
 

@@ -185,3 +185,89 @@ def test_openai_sdk_timeout_is_transient():
 
     assert _call_with_retry(slow, base_delay=0.0, max_delay=0.0, label="t-timeout") == "ok"
     assert attempts["n"] == 2
+
+
+def _claude_against(responses):
+    """An `AnthropicClient` on the real SDK, talking to a local stand-in server.
+
+    `responses` gives one entry per request: "ok", "drop" (the connection is
+    cut mid-reply) or "401". Returns the client, the server and the list of
+    responses still to be sent.
+    """
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    import anthropic
+
+    from src.llm import AnthropicClient
+
+    left = list(responses)
+
+    def event(kind, **data):
+        return f"event: {kind}\ndata: {json.dumps({'type': kind, **data})}\n\n".encode()
+
+    head = event("message_start", message={
+        "id": "m", "type": "message", "role": "assistant", "model": "claude-opus-5",
+        "content": [], "stop_reason": None, "stop_sequence": None,
+        "usage": {"input_tokens": 1, "output_tokens": 1},
+    }) + event("content_block_start", index=0, content_block={"type": "text", "text": ""})
+    tail = (
+        event("content_block_delta", index=0, delta={"type": "text_delta", "text": "hello"})
+        + event("content_block_stop", index=0)
+        + event("message_delta", delta={"stop_reason": "end_turn", "stop_sequence": None},
+                usage={"output_tokens": 2})
+        + event("message_stop")
+    )
+    denied = json.dumps({"type": "error", "error": {
+        "type": "authentication_error", "message": "invalid x-api-key"}}).encode()
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_POST(self):
+            self.rfile.read(int(self.headers["content-length"]))
+            kind = left.pop(0)
+            body = denied if kind == "401" else head + tail
+            self.send_response(401 if kind == "401" else 200)
+            self.send_header("content-type",
+                             "application/json" if kind == "401" else "text/event-stream")
+            self.send_header("content-length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(head if kind == "drop" else body)
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01},
+                     daemon=True).start()
+    sdk = anthropic.Anthropic(api_key="test", base_url=f"http://127.0.0.1:{server.server_port}")
+    return AnthropicClient("claude-opus-5", sdk), server, left
+
+
+def test_claude_connection_dropped_mid_reply_is_retried(monkeypatch):
+    """The Anthropic SDK does not raise `httpx` errors when a stream is cut:
+    1.x raises `httpx2.RemoteProtocolError`, 2.x its own `APIConnectionError`.
+    Neither was retried, so one dropped connection ended the run."""
+    monkeypatch.setattr("src.llm._time.sleep", lambda s: None)
+    client, server, left = _claude_against(["drop", "drop", "ok"])
+    try:
+        assert client.chat([{"role": "user", "content": "hi"}], "sys").text == "hello"
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert left == []
+
+
+def test_claude_bad_key_is_not_retried(monkeypatch):
+    import anthropic
+    import pytest
+
+    monkeypatch.setattr("src.llm._time.sleep", lambda s: None)
+    client, server, left = _claude_against(["401", "ok"])
+    try:
+        with pytest.raises(anthropic.AuthenticationError):
+            client.chat([{"role": "user", "content": "hi"}], "sys")
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert left == ["ok"]
