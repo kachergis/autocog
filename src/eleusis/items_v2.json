@@ -1,0 +1,920 @@
+{
+ "meta": {
+  "version": 2,
+  "seed": 0,
+  "tries": 24000,
+  "restarts": 24,
+  "candidates": 11554
+ },
+ "items": [
+  {
+   "label": "item 1",
+   "run": {
+    "cards": [
+     "A♥",
+     "2♥",
+     "3♦",
+     "4♥"
+    ],
+    "tiles": [
+     "size 1 striped triangle",
+     "size 2 striped triangle",
+     "size 3 striped square",
+     "size 4 striped triangle"
+    ]
+   },
+   "rejected": {
+    "cards": [
+     "6♠"
+    ],
+    "tiles": [
+     "size 6 solid circle"
+    ]
+   },
+   "probes": {
+    "cards": [
+     "5♠",
+     "7♥",
+     "Q♥",
+     "5♣",
+     "7♦"
+    ],
+    "tiles": [
+     "size 5 solid circle",
+     "size 7 striped triangle",
+     "size 12 striped triangle",
+     "size 5 solid star",
+     "size 7 striped square"
+    ]
+   },
+   "new_starter": {
+    "cards": [
+     "J♣"
+    ],
+    "tiles": [
+     "size 11 solid star"
+    ]
+   },
+   "new_probes": {
+    "cards": [
+     "Q♠",
+     "Q♦",
+     "Q♣"
+    ],
+    "tiles": [
+     "size 12 solid circle",
+     "size 12 striped square",
+     "size 12 solid star"
+    ]
+   },
+   "simple_rules_that_fit": [
+    "red",
+    "same colour",
+    "other parity",
+    "one higher"
+   ]
+  },
+  {
+   "label": "item 2",
+   "run": {
+    "cards": [
+     "2♥",
+     "5♣",
+     "8♠",
+     "J♠"
+    ],
+    "tiles": [
+     "size 2 striped triangle",
+     "size 5 solid star",
+     "size 8 solid circle",
+     "size 11 solid circle"
+    ]
+   },
+   "rejected": {
+    "cards": [],
+    "tiles": []
+   },
+   "probes": {
+    "cards": [
+     "10♠",
+     "Q♥",
+     "2♠",
+     "Q♠",
+     "Q♦"
+    ],
+    "tiles": [
+     "size 10 solid circle",
+     "size 12 striped triangle",
+     "size 2 solid circle",
+     "size 12 solid circle",
+     "size 12 striped square"
+    ]
+   },
+   "new_starter": {
+    "cards": [
+     "8♥"
+    ],
+    "tiles": [
+     "size 8 striped triangle"
+    ]
+   },
+   "new_probes": {
+    "cards": [
+     "J♥",
+     "J♦",
+     "4♠"
+    ],
+    "tiles": [
+     "size 11 striped triangle",
+     "size 11 striped square",
+     "size 4 solid circle"
+    ]
+   },
+   "simple_rules_that_fit": [
+    "black",
+    "higher",
+    "other parity",
+    "three higher",
+    "within 3"
+   ]
+  },
+  {
+   "label": "item 3",
+   "run": {
+    "cards": [
+     "3♠",
+     "4♠",
+     "5♣",
+     "6♠"
+    ],
+    "tiles": [
+     "size 3 solid circle",
+     "size 4 solid circle",
+     "size 5 solid star",
+     "size 6 solid circle"
+    ]
+   },
+   "rejected": {
+    "cards": [
+     "5♦"
+    ],
+    "tiles": [
+     "size 5 striped square"
+    ]
+   },
+   "probes": {
+    "cards": [
+     "7♥",
+     "9♠",
+     "2♠",
+     "7♦",
+     "9♣"
+    ],
+    "tiles": [
+     "size 7 striped triangle",
+     "size 9 solid circle",
+     "size 2 solid circle",
+     "size 7 striped square",
+     "size 9 solid star"
+    ]
+   },
+   "new_starter": {
+    "cards": [
+     "J♦"
+    ],
+    "tiles": [
+     "size 11 striped square"
+    ]
+   },
+   "new_probes": {
+    "cards": [
+     "Q♥",
+     "Q♠",
+     "Q♦"
+    ],
+    "tiles": [
+     "size 12 striped triangle",
+     "size 12 solid circle",
+     "size 12 striped square"
+    ]
+   },
+   "simple_rules_that_fit": [
+    "black",
+    "higher",
+    "same colour",
+    "one higher"
+   ]
+  },
+  {
+   "label": "item 4",
+   "run": {
+    "cards": [
+     "K♦",
+     "8♣",
+     "K♣",
+     "4♣"
+    ],
+    "tiles": [
+     "size 13 striped square",
+     "size 8 solid star",
+     "size 13 solid star",
+     "size 4 solid star"
+    ]
+   },
+   "rejected": {
+    "cards": [
+     "7♠"
+    ],
+    "tiles": [
+     "size 7 solid circle"
+    ]
+   },
+   "probes": {
+    "cards": [
+     "2♣",
+     "8♥",
+     "9♠",
+     "6♣",
+     "10♣"
+    ],
+    "tiles": [
+     "size 2 solid star",
+     "size 8 striped triangle",
+     "size 9 solid circle",
+     "size 6 solid star",
+     "size 10 solid star"
+    ]
+   },
+   "new_starter": {
+    "cards": [
+     "9♦"
+    ],
+    "tiles": [
+     "size 9 striped square"
+    ]
+   },
+   "new_probes": {
+    "cards": [
+     "A♥",
+     "7♣",
+     "2♠"
+    ],
+    "tiles": [
+     "size 1 striped triangle",
+     "size 7 solid star",
+     "size 2 solid circle"
+    ]
+   },
+   "simple_rules_that_fit": [
+    "clubs",
+    "more than 3 away"
+   ]
+  },
+  {
+   "label": "item 5",
+   "run": {
+    "cards": [
+     "J♠",
+     "8♣",
+     "Q♥",
+     "2♣"
+    ],
+    "tiles": [
+     "size 11 solid circle",
+     "size 8 solid star",
+     "size 12 striped triangle",
+     "size 2 solid star"
+    ]
+   },
+   "rejected": {
+    "cards": [],
+    "tiles": []
+   },
+   "probes": {
+    "cards": [
+     "4♣",
+     "A♠",
+     "6♣",
+     "3♠",
+     "2♠"
+    ],
+    "tiles": [
+     "size 4 solid star",
+     "size 1 solid circle",
+     "size 6 solid star",
+     "size 3 solid circle",
+     "size 2 solid circle"
+    ]
+   },
+   "new_starter": {
+    "cards": [
+     "4♥"
+    ],
+    "tiles": [
+     "size 4 striped triangle"
+    ]
+   },
+   "new_probes": {
+    "cards": [
+     "2♥",
+     "5♠",
+     "6♥"
+    ],
+    "tiles": [
+     "size 2 striped triangle",
+     "size 5 solid circle",
+     "size 6 striped triangle"
+    ]
+   },
+   "simple_rules_that_fit": [
+    "even",
+    "other suit"
+   ]
+  },
+  {
+   "label": "item 6",
+   "run": {
+    "cards": [
+     "2♣",
+     "7♥",
+     "Q♥",
+     "5♥"
+    ],
+    "tiles": [
+     "size 2 solid star",
+     "size 7 striped triangle",
+     "size 12 striped triangle",
+     "size 5 striped triangle"
+    ]
+   },
+   "rejected": {
+    "cards": [],
+    "tiles": []
+   },
+   "probes": {
+    "cards": [
+     "3♥",
+     "2♦",
+     "10♠",
+     "10♦",
+     "Q♠"
+    ],
+    "tiles": [
+     "size 3 striped triangle",
+     "size 2 striped square",
+     "size 10 solid circle",
+     "size 10 striped square",
+     "size 12 solid circle"
+    ]
+   },
+   "new_starter": {
+    "cards": [
+     "K♠"
+    ],
+    "tiles": [
+     "size 13 solid circle"
+    ]
+   },
+   "new_probes": {
+    "cards": [
+     "J♥",
+     "4♦",
+     "K♥"
+    ],
+    "tiles": [
+     "size 11 striped triangle",
+     "size 4 striped square",
+     "size 13 striped triangle"
+    ]
+   },
+   "simple_rules_that_fit": [
+    "red",
+    "hearts",
+    "other parity",
+    "more than 3 away"
+   ]
+  },
+  {
+   "label": "item 7",
+   "run": {
+    "cards": [
+     "4♦",
+     "6♣",
+     "8♦",
+     "10♠"
+    ],
+    "tiles": [
+     "size 4 striped square",
+     "size 6 solid star",
+     "size 8 striped square",
+     "size 10 solid circle"
+    ]
+   },
+   "rejected": {
+    "cards": [
+     "Q♣"
+    ],
+    "tiles": [
+     "size 12 solid star"
+    ]
+   },
+   "probes": {
+    "cards": [
+     "Q♥",
+     "8♥",
+     "A♥",
+     "Q♦",
+     "A♠"
+    ],
+    "tiles": [
+     "size 12 striped triangle",
+     "size 8 striped triangle",
+     "size 1 striped triangle",
+     "size 12 striped square",
+     "size 1 solid circle"
+    ]
+   },
+   "new_starter": {
+    "cards": [
+     "J♣"
+    ],
+    "tiles": [
+     "size 11 solid star"
+    ]
+   },
+   "new_probes": {
+    "cards": [
+     "9♥",
+     "2♥",
+     "K♥"
+    ],
+    "tiles": [
+     "size 9 striped triangle",
+     "size 2 striped triangle",
+     "size 13 striped triangle"
+    ]
+   },
+   "simple_rules_that_fit": [
+    "number card",
+    "other colour"
+   ]
+  },
+  {
+   "label": "item 8",
+   "run": {
+    "cards": [
+     "7♦",
+     "J♦",
+     "K♦",
+     "A♦"
+    ],
+    "tiles": [
+     "size 7 striped square",
+     "size 11 striped square",
+     "size 13 striped square",
+     "size 1 striped square"
+    ]
+   },
+   "rejected": {
+    "cards": [],
+    "tiles": []
+   },
+   "probes": {
+    "cards": [
+     "2♦",
+     "A♥",
+     "A♠",
+     "4♦",
+     "3♥"
+    ],
+    "tiles": [
+     "size 2 striped square",
+     "size 1 striped triangle",
+     "size 1 solid circle",
+     "size 4 striped square",
+     "size 3 striped triangle"
+    ]
+   },
+   "new_starter": {
+    "cards": [
+     "8♠"
+    ],
+    "tiles": [
+     "size 8 solid circle"
+    ]
+   },
+   "new_probes": {
+    "cards": [
+     "2♠",
+     "3♦",
+     "4♠"
+    ],
+    "tiles": [
+     "size 2 solid circle",
+     "size 3 striped square",
+     "size 4 solid circle"
+    ]
+   },
+   "simple_rules_that_fit": [
+    "red",
+    "odd",
+    "diamonds",
+    "same colour",
+    "same suit",
+    "same parity"
+   ]
+  },
+  {
+   "label": "item 9",
+   "run": {
+    "cards": [
+     "8♦",
+     "3♠",
+     "A♥",
+     "A♠"
+    ],
+    "tiles": [
+     "size 8 striped square",
+     "size 3 solid circle",
+     "size 1 striped triangle",
+     "size 1 solid circle"
+    ]
+   },
+   "rejected": {
+    "cards": [
+     "10♣"
+    ],
+    "tiles": [
+     "size 10 solid star"
+    ]
+   },
+   "probes": {
+    "cards": [
+     "5♠",
+     "J♥",
+     "Q♥",
+     "7♠",
+     "Q♦"
+    ],
+    "tiles": [
+     "size 5 solid circle",
+     "size 11 striped triangle",
+     "size 12 striped triangle",
+     "size 7 solid circle",
+     "size 12 striped square"
+    ]
+   },
+   "new_starter": {
+    "cards": [
+     "4♦"
+    ],
+    "tiles": [
+     "size 4 striped square"
+    ]
+   },
+   "new_probes": {
+    "cards": [
+     "A♦",
+     "Q♠",
+     "3♦"
+    ],
+    "tiles": [
+     "size 1 striped square",
+     "size 12 solid circle",
+     "size 3 striped square"
+    ]
+   },
+   "simple_rules_that_fit": [
+    "odd",
+    "7 or below",
+    "other colour"
+   ]
+  },
+  {
+   "label": "item 10",
+   "run": {
+    "cards": [
+     "7♦",
+     "6♠",
+     "9♠",
+     "Q♠"
+    ],
+    "tiles": [
+     "size 7 striped square",
+     "size 6 solid circle",
+     "size 9 solid circle",
+     "size 12 solid circle"
+    ]
+   },
+   "rejected": {
+    "cards": [
+     "6♣"
+    ],
+    "tiles": [
+     "size 6 solid star"
+    ]
+   },
+   "probes": {
+    "cards": [
+     "2♠",
+     "A♥",
+     "9♥",
+     "9♣",
+     "4♠"
+    ],
+    "tiles": [
+     "size 2 solid circle",
+     "size 1 striped triangle",
+     "size 9 striped triangle",
+     "size 9 solid star",
+     "size 4 solid circle"
+    ]
+   },
+   "new_starter": {
+    "cards": [
+     "K♠"
+    ],
+    "tiles": [
+     "size 13 solid circle"
+    ]
+   },
+   "new_probes": {
+    "cards": [
+     "10♥",
+     "A♠",
+     "10♣"
+    ],
+    "tiles": [
+     "size 10 striped triangle",
+     "size 1 solid circle",
+     "size 10 solid star"
+    ]
+   },
+   "simple_rules_that_fit": [
+    "spades",
+    "other parity",
+    "within 3"
+   ]
+  },
+  {
+   "label": "item 11",
+   "run": {
+    "cards": [
+     "7♥",
+     "A♦",
+     "2♣",
+     "8♥"
+    ],
+    "tiles": [
+     "size 7 striped triangle",
+     "size 1 striped square",
+     "size 2 solid star",
+     "size 8 striped triangle"
+    ]
+   },
+   "rejected": {
+    "cards": [],
+    "tiles": []
+   },
+   "probes": {
+    "cards": [
+     "J♠",
+     "A♥",
+     "Q♠",
+     "2♥",
+     "A♠"
+    ],
+    "tiles": [
+     "size 11 solid circle",
+     "size 1 striped triangle",
+     "size 12 solid circle",
+     "size 2 striped triangle",
+     "size 1 solid circle"
+    ]
+   },
+   "new_starter": {
+    "cards": [
+     "3♠"
+    ],
+    "tiles": [
+     "size 3 solid circle"
+    ]
+   },
+   "new_probes": {
+    "cards": [
+     "J♥",
+     "2♠",
+     "Q♥"
+    ],
+    "tiles": [
+     "size 11 striped triangle",
+     "size 2 solid circle",
+     "size 12 striped triangle"
+    ]
+   },
+   "simple_rules_that_fit": [
+    "number card",
+    "other suit"
+   ]
+  },
+  {
+   "label": "item 12",
+   "run": {
+    "cards": [
+     "K♥",
+     "J♠",
+     "Q♠",
+     "9♠"
+    ],
+    "tiles": [
+     "size 13 striped triangle",
+     "size 11 solid circle",
+     "size 12 solid circle",
+     "size 9 solid circle"
+    ]
+   },
+   "rejected": {
+    "cards": [
+     "4♠"
+    ],
+    "tiles": [
+     "size 4 solid circle"
+    ]
+   },
+   "probes": {
+    "cards": [
+     "6♥",
+     "K♣",
+     "8♣",
+     "8♥",
+     "K♠"
+    ],
+    "tiles": [
+     "size 6 striped triangle",
+     "size 13 solid star",
+     "size 8 solid star",
+     "size 8 striped triangle",
+     "size 13 solid circle"
+    ]
+   },
+   "new_starter": {
+    "cards": [
+     "6♠"
+    ],
+    "tiles": [
+     "size 6 solid circle"
+    ]
+   },
+   "new_probes": {
+    "cards": [
+     "3♠",
+     "9♣",
+     "9♥"
+    ],
+    "tiles": [
+     "size 3 solid circle",
+     "size 9 solid star",
+     "size 9 striped triangle"
+    ]
+   },
+   "simple_rules_that_fit": [
+    "above 7",
+    "within 3"
+   ]
+  }
+ ],
+ "attention_checks": [
+  {
+   "label": "check: red",
+   "run": {
+    "cards": [
+     "8♣",
+     "4♥",
+     "6♦",
+     "A♦",
+     "Q♦",
+     "K♥",
+     "J♥"
+    ],
+    "tiles": [
+     "size 8 solid star",
+     "size 4 striped triangle",
+     "size 6 striped square",
+     "size 1 striped square",
+     "size 12 striped square",
+     "size 13 striped triangle",
+     "size 11 striped triangle"
+    ]
+   },
+   "rejected": {
+    "cards": [],
+    "tiles": []
+   },
+   "probes": {
+    "cards": [
+     "10♣",
+     "3♠",
+     "2♥",
+     "K♣",
+     "10♥"
+    ],
+    "tiles": [
+     "size 10 solid star",
+     "size 3 solid circle",
+     "size 2 striped triangle",
+     "size 13 solid star",
+     "size 10 striped triangle"
+    ]
+   },
+   "new_starter": {
+    "cards": [
+     "7♦"
+    ],
+    "tiles": [
+     "size 7 striped square"
+    ]
+   },
+   "new_probes": {
+    "cards": [
+     "5♦",
+     "8♥",
+     "9♣"
+    ],
+    "tiles": [
+     "size 5 striped square",
+     "size 8 striped triangle",
+     "size 9 solid star"
+    ]
+   },
+   "simple_rules_that_fit": [
+    "red"
+   ]
+  },
+  {
+   "label": "check: higher",
+   "run": {
+    "cards": [
+     "A♠",
+     "4♦",
+     "5♥",
+     "6♥",
+     "7♠",
+     "J♣",
+     "Q♣"
+    ],
+    "tiles": [
+     "size 1 solid circle",
+     "size 4 striped square",
+     "size 5 striped triangle",
+     "size 6 striped triangle",
+     "size 7 solid circle",
+     "size 11 solid star",
+     "size 12 solid star"
+    ]
+   },
+   "rejected": {
+    "cards": [],
+    "tiles": []
+   },
+   "probes": {
+    "cards": [
+     "K♠",
+     "K♦",
+     "5♣",
+     "Q♦",
+     "2♦"
+    ],
+    "tiles": [
+     "size 13 solid circle",
+     "size 13 striped square",
+     "size 5 solid star",
+     "size 12 striped square",
+     "size 2 striped square"
+    ]
+   },
+   "new_starter": {
+    "cards": [
+     "9♥"
+    ],
+    "tiles": [
+     "size 9 striped triangle"
+    ]
+   },
+   "new_probes": {
+    "cards": [
+     "7♥",
+     "10♥",
+     "10♦"
+    ],
+    "tiles": [
+     "size 7 striped triangle",
+     "size 10 striped triangle",
+     "size 10 striped square"
+    ]
+   },
+   "simple_rules_that_fit": [
+    "higher"
+   ]
+  }
+ ]
+}

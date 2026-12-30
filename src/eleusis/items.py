@@ -13,14 +13,17 @@ from __future__ import annotations
 
 import json
 from collections import Counter
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
 
 from src.eleusis.learners import BIASES, RANGES, Evidence, Item, posterior
-from src.eleusis.rules import N_CARDS, card, card_name, language, tile_name
+from src.eleusis.rules import N_CARDS, RANK, SUIT, card, card_name, language, tile_name
 
-ITEMS_PATH = Path(__file__).with_name("items_v1.json")
+# Version 2 replaced the "red" attention check and nothing else. Sessions name
+# the file they used, and those run on version 1 are analysed with it.
+ITEMS_PATH = Path(__file__).with_name("items_v2.json")
 N_NEXT, N_NEW, N_ACCEPTED = 5, 3, 3
 FAMILIES = ("colour", "suit", "parity", "range", "direction", "colour change", "suit change",
             "parity change", "step", "distance")
@@ -238,15 +241,64 @@ def choose_set(pool: list[Item], n: int, seed: int = 0, sweeps: int = 10) -> lis
     return [pool[i] for i in chosen]
 
 
-def attention_check(rule_name: str, seed: int, n_accepted: int = 6, tries: int = 20000) -> Item:
+def _uncrossed(runs: np.ndarray) -> dict[str, np.ndarray]:
+    """For each pair of yes/no features of the accepted cards, whether each
+    run (a row; its first card is the starter) lacks one of the four
+    combinations. A missing one leaves room for a rule outside the language:
+    "even only when lower" fits a run that never shows an even, higher card."""
+    rank, suit = RANK[runs], SUIT[runs]
+    new, last = rank[:, 1:], rank[:, :-1]
+    features = {
+        "heart": suit[:, 1:] == 1, "even": new % 2 == 0, "above 7": new > 7, "higher": new > last,
+        "same suit": suit[:, 1:] == suit[:, :-1], "same parity": new % 2 == last % 2,
+        "more than 3 away": abs(new - last) > 3,
+        "odd position": np.broadcast_to(np.arange(new.shape[1]) % 2 == 0, new.shape)}
+    out = {}
+    for (a, x), (b, y) in combinations(features.items(), 2):
+        seen = [(np.equal(x, i) & np.equal(y, j)).any(1) for i in (False, True) for j in (False, True)]
+        out[f"{a} / {b}"] = ~np.logical_and.reduce(seen)
+    return out
+
+
+def loopholes(item: Item) -> list[str]:
+    """Ways a careful learner could miss a "red" check: feature pairs that
+    are not crossed, and accepted probes whose rank or distance from the last
+    card lies outside the range shown."""
+    out = [pair for pair, missing in _uncrossed(np.array([item.run])).items() if missing[0]]
+    rule = fitting_simple(item)
+    rank, step = RANK[list(item.run[1:])], abs(np.diff(RANK[list(item.run)]))
+    for last, new in zip(*item.pairs):
+        if not language().accepts[rule, last, new].all():
+            continue
+        if not (rank.min() <= RANK[new] <= rank.max() and step.min() <= abs(RANK[new] - RANK[last]) <= step.max()):
+            out.append(f"{card_name(new)} is unlike the cards shown")
+    return out
+
+
+def _crossed_runs(rng: np.random.Generator, rule: int, n_accepted: int, batches: int, size: int = 100_000):
+    """Runs of a static rule with every pair of features crossed. About one
+    random "red" run in 200,000 qualifies, so they are drawn in batches."""
+    cards = np.flatnonzero(language().accepts[rule, 0])
+    for _ in range(batches):
+        accepted = cards[np.argsort(rng.random((size, len(cards))), axis=1)[:, :n_accepted]]
+        runs = np.column_stack([rng.integers(N_CARDS, size=size), accepted])
+        fresh = (accepted != runs[:, :1]).all(1) & (np.diff(RANK[runs]) != 0).all(1)
+        ok = fresh & ~np.logical_or.reduce(list(_uncrossed(runs).values()))
+        yield from ([int(c) for c in run] for run in runs[ok])
+
+
+def attention_check(rule_name: str, seed: int, n_accepted: int = 6, tries: int = 20000,
+                    crossed: bool = False) -> Item:
     """A longer run that only one rule in the language fits.
 
+    With `crossed` (static rules only) the item also has no `loopholes`.
     Impossible for a rule that implies another simple rule ("other colour"
     implies "other suit"), which raises."""
     lang, rng = language(), np.random.default_rng(seed)
     rule = lang.index(rule_name)
-    for _ in range(tries):
-        run = _draw_run(rng, rule, n_accepted)
+    runs = (_crossed_runs(rng, rule, n_accepted, batches=200) if crossed
+            else (_draw_run(rng, rule, n_accepted) for _ in range(tries)))
+    for run in runs:
         if run is None or lang.consistent(run).sum() != 1:
             continue
         free = [int(c) for c in rng.permutation(N_CARDS) if c not in run]
@@ -260,7 +312,8 @@ def attention_check(rule_name: str, seed: int, n_accepted: int = 6, tries: int =
         probes = draw(run[-1], 2, 3)
         new = draw(starter, 2, 1, probes)
         item = Item(tuple(run), (), tuple(probes), starter, tuple(new), f"check: {rule_name}")
-        if len(probes) == N_NEXT and len(new) == N_NEW and not problems(item, check=True):
+        if len(probes) == N_NEXT and len(new) == N_NEW and not problems(item, check=True) \
+                and not (crossed and loopholes(item)):
             return item
     raise ValueError(f"no sequence found that only {rule_name!r} fits")
 

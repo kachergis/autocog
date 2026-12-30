@@ -3,7 +3,9 @@
 Usage (from the repo root):
     .venv/bin/python scripts/eleusis/build_items.py --out ITEMS.json
 
-The defaults reproduce src/eleusis/items_v1.json.
+The defaults reproduce src/eleusis/items_v2.json. Version 1 had the same
+test items; its "red" attention check also fitted more detailed rules, such as
+"red, alternating lower and higher".
 """
 from __future__ import annotations
 
@@ -53,9 +55,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     best = max(clean, key=lambda s: _logdet(sum(information(i) for i in s)))
     test = [replace(it, label=f"item {i + 1}") for i, it in enumerate(best)]
-    checks = [attention_check("red", a.seed), attention_check("higher", a.seed)]
+    checks = [attention_check("red", a.seed, crossed=True), attention_check("higher", a.seed)]
     assert not any(problems(i) for i in test) and not any(problems(i, check=True) for i in checks)
-    save(a.out, test, checks, {"version": 1, "seed": a.seed, "tries": a.tries,
+    save(a.out, test, checks, {"version": 2, "seed": a.seed, "tries": a.tries,
                                "restarts": a.restarts, "candidates": len(pool)})
     print(*(show(i) for i in test + checks), sep="\n")
     print(f"wrote {a.out}")

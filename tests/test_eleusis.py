@@ -9,6 +9,8 @@ Closed-form checks:
 4. `commit` and `average` likelihoods against a direct sum over rules.
 5. Held-out score against explicit refitting.
 6. The shipped items meet every design constraint.
+7. Loopholes: rules outside the language that DeepSeek stated for the first
+   "red" check fit that check and not the one that replaced it.
 """
 from __future__ import annotations
 
@@ -171,6 +173,50 @@ def test_attention_check_has_one_fitting_rule():
         assert np.flatnonzero(language().consistent(list(it.run))).tolist() == [language().index(name)]
     with pytest.raises(ValueError):  # always fits "other suit" too
         attention_check("other colour", 0, tries=50)
+
+
+def _outside_rules(run):
+    """Which rules outside the language accept every card after the starter?
+    They are DeepSeek's answers to the first "red" check, coded directly."""
+    from src.eleusis.rules import RANK, SUIT
+    r, s = RANK[run], SUIT[run]
+    up, even, heart = r[1:] > r[:-1], r[1:] % 2 == 0, s[1:] == 1
+    down_first = np.arange(len(up)) % 2 == 1
+    return {"alternates lower and higher": bool((up == down_first).all() or (up != down_first).all()),
+            "suit follows parity": bool((even == heart).all() or (even != heart).all()),
+            "odd or a diamond": bool((~even | ~heart).all()),
+            "even only when lower": bool((~even | ~up).all()),
+            "suit follows a rank cut-off": any(bool(((r[1:] <= k) == heart).all() or ((r[1:] > k) == heart).all())
+                                              for k in range(1, 13))}
+
+
+def test_loopholes_by_hand():
+    from src.eleusis.items import loopholes
+    probes = dict(rejected=(), probes=(), new_starter=card("2♠"), new_probes=())
+    # Lower, higher, lower, ... and the only even card is the only diamond.
+    old = loopholes(Item(tuple(C("6♣ 4♦ K♥ 7♥ 9♥ A♥ 3♥")), **probes))
+    assert {"heart / even", "even / higher", "higher / odd position"} <= set(old)
+    # Every pair of features takes all four combinations here.
+    crossed = Item(tuple(C("8♣ 10♥ 6♦ J♦ 10♦ 5♥ 7♥")), **probes)
+    assert loopholes(crossed) == []
+    # An accepted probe outside the ranks shown (5 to J), or nearer to the
+    # last card than any step shown, invites "but not that one".
+    for start, new in (("9♠", "A♥"), ("9♠", "9♥")):
+        it = Item(crossed.run, (), (), card(start), (card(new),))
+        assert loopholes(it) == [f"{new} is unlike the cards shown"]
+    assert loopholes(Item(crossed.run, (), (), card("9♠"), tuple(C("8♥ A♠")))) == []
+
+
+def test_new_red_check_closes_the_old_ones_loopholes():
+    from src.eleusis.items import ITEMS_PATH, attention_check, load, loopholes
+    (old_tests, old), (tests, new) = load(ITEMS_PATH.with_name("items_v1.json")), load()
+    assert tests == old_tests and new[1] == old[1]  # only "red" was replaced
+    assert [c.label for c in new] == [c.label for c in old]
+    fitted = {name for name, fits in _outside_rules(list(old[0].run)).items() if fits}
+    assert fitted == {"alternates lower and higher", "suit follows parity", "odd or a diamond", "even only when lower"}
+    assert not any(_outside_rules(list(new[0].run)).values())
+    assert loopholes(old[0]) and loopholes(new[0]) == []
+    assert attention_check("red", 0, crossed=True) == new[0]  # as build_items.py makes it
 
 
 def test_shipped_items_meet_every_rule():
