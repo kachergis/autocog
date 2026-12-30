@@ -22,7 +22,7 @@ from src.eleusis.learners import BIASES, RANGES, Evidence, Item, posterior
 from src.eleusis.rules import N_CARDS, RANK, SUIT, card, card_name, language, tile_name
 
 # Version 2 replaced the "red" attention check and nothing else. Sessions name
-# the file they used, and those run on version 1 are analysed with it.
+# the file they used, and analyse_llms.py scores each on its own version.
 ITEMS_PATH = Path(__file__).with_name("items_v2.json")
 N_NEXT, N_NEW, N_ACCEPTED = 5, 3, 3
 FAMILIES = ("colour", "suit", "parity", "range", "direction", "colour change", "suit change",

@@ -4,9 +4,12 @@
 2. Parsing accepts common variants and refuses anything ambiguous.
 3. A stopped session resumes with the same messages; a changed one refuses.
 4. End to end: simulated learners that read only the text are recovered.
+5. Sessions run on different item versions are analysed together, each scored
+   on its own attention checks; versions with other test items are refused.
 """
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -15,7 +18,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from src.eleusis.items import load
+from src.eleusis.items import ITEMS_PATH, load, save
 from src.eleusis.learners import Evidence
 from src.eleusis.session import (MAX_REDRAWS, MAX_TRIES, NAME, PROBES, VERSIONS, Turn, ask, instructions, parse,
                                  plan_session, run_session, turns)
@@ -332,3 +335,71 @@ def test_guessing_subject_fails_the_go_test(tmp_path, monkeypatch):
         assert analyse.main(["--runs", str(tmp_path / "r"), "--out", str(tmp_path / "t")]) == 0
         g = pd.read_csv(tmp_path / "t" / "groups.csv").iloc[0]
         assert g.go == verdict and g.sessions == n and g.checks < 0.8
+
+
+# Right answers to "red" by eye, from the cards each version asks about:
+# v1  Q♠ J♠ 3♣ J♦ Q♦ | 5♠ 8♦ 5♦      v2  10♣ 3♠ 2♥ K♣ 10♥ | 5♦ 8♥ 9♣
+RED = {"items_v1": [0, 0, 0, 1, 1, 0, 1, 1], "items_v2": [0, 0, 1, 0, 1, 1, 1, 0]}
+
+
+def _save_session(runs, path, session, llm="x", red=None):
+    """A finished session on the item file `path`: "red" answered as `red`
+    (default: rightly), "higher" rightly, the test items at random."""
+    tests, (_, higher) = load(path)
+    rng = np.random.default_rng(session)
+    answers = {it.label: rng.integers(0, 2, 8).tolist() for it in tests}
+    answers["check: red"] = red or RED[path.stem]
+    answers[higher.label] = Evidence.of(higher).votes[0].astype(int).tolist()
+    record = header(llm=llm, session=session, items=hashlib.sha256(path.read_bytes()).hexdigest()[:12])
+    record |= {"complete": True, "sequences": [{"label": k, "answers": v, "rule": "?", "turns": []}
+                                               for k, v in answers.items()]}
+    out = runs / llm / "cards_together" / f"session_{session:02d}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(record))
+
+
+def test_each_session_is_scored_on_the_items_it_saw(tmp_path):
+    import pandas as pd
+    v1, v2 = (ITEMS_PATH.with_name(f"items_v{v}.json") for v in (1, 2))
+    runs = tmp_path / "runs"
+    for s in range(4):
+        _save_session(runs, v1, s, "old")
+        _save_session(runs, v2, s, "new")
+        _save_session(runs, (v1, v2)[s % 2], s, "mixed")
+    # The other version's right answers agree with these on 4 of 8 probes.
+    _save_session(runs, v2, 0, "swapped", red=RED["items_v1"])
+
+    analyse = script("analyse_llms")
+    assert analyse.main(["--runs", str(runs), "--out", str(tmp_path / "all")]) == 0
+    g = pd.read_csv(tmp_path / "all" / "groups.csv").set_index("llm")
+    assert g["items"].to_dict() == {"old": "items_v1", "new": "items_v2", "mixed": "items_v1 + items_v2",
+                                    "swapped": "items_v2"}
+    assert g.checks.to_dict() == {"old": 1, "new": 1, "mixed": 1, "swapped": 12 / 16}
+    s = pd.read_csv(tmp_path / "all" / "sessions.csv")
+    assert s[s.llm == "mixed"]["items"].tolist() == ["items_v1", "items_v2"] * 2
+    r = pd.read_csv(tmp_path / "all" / "rules.csv").fillna("")
+    r = r[r.sequence == "check: red"].set_index("llm").simple_rules_with_same_answers
+    assert (r.drop("swapped") == "red").all() and r["swapped"] == ""
+
+    # Test items are shared, so only the checks could differ: the same answers
+    # give the same scores and biases under either version.
+    drop = ["llm", "items"]
+    old, new = (s[s.llm == m].drop(columns=drop).reset_index(drop=True) for m in ("old", "new"))
+    pd.testing.assert_frame_equal(old, new)
+
+
+def test_analysis_refuses_unknown_items_and_other_test_items(tmp_path):
+    analyse = script("analyse_llms")
+    v2, other = ITEMS_PATH.with_name("items_v2.json"), tmp_path / "items_v1.json"
+    save(other, TESTS[::-1], CHECKS, {"version": 9})  # order alone changes the probes' positions
+    runs, out = tmp_path / "runs", tmp_path / "t"
+    _save_session(runs, v2, 0)
+    args = ["--runs", str(runs), "--out", str(out)]
+    with pytest.raises(ValueError, match="unknown item file.*--items"):
+        analyse.main(args + ["--items", str(other)])
+    assert analyse.main(args + ["--items", str(other), str(v2)]) == 0  # a file no session used is ignored
+    _save_session(runs, other, 1, red=RED["items_v2"])
+    with pytest.raises(ValueError, match="unknown item file.*--items"):
+        analyse.main(args)
+    with pytest.raises(ValueError, match="different test items"):
+        analyse.main(args + ["--items", str(other), str(v2)])
